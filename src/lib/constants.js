@@ -1,9 +1,3 @@
-export const deckType = {
-    MAIN_DECK: "Main Deck",
-    EXTRA_DECK: "Extra Deck",
-    SIDE_DECK: "Side Deck",
-};
-
 export const extraDeckMonsterTypes = {
     XYZ_MONSTER: "XYZ Monster",
     PENDULUM_EFFECT_FUSION_MONSTER: "Pendulum Effect Fusion Monster",
@@ -73,31 +67,3 @@ export const equivalentTypes = {
         extraDeckMonsterTypes.PENDULUM_EFFECT_FUSION_MONSTER,
     ],
 };
-
-export const allCardTypes = {
-    ...mainDeckTypes,
-    ...extraDeckMonsterTypes,
-};
-
-export const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-
-export const ATTRIBUTES = [
-    "DARK",
-    "DIVINE",
-    "EARTH",
-    "FIRE",
-    "LIGHT",
-    "WATER",
-    "WIND",
-];
-
-export const API_RESULTS_LIMIT = 48;
-
-export const NO_CARDS_FOUND_MESSAGE = 'No card matching your query was found in the database.'
-
-// toast messages
-export const MAIN_DECK_FULL_MESSAGE = "Main Deck is full!";
-export const EXTRA_DECK_FULL_MESSAGE = "Extra Deck is full!";
-export const MAX_COPIES_MESSAGE =
-    "Cannot have more than 3 copies of a card in a deck!";
-export const DECKS_CLEARED = "Decks Cleared";
