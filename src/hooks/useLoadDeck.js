@@ -2,10 +2,12 @@ import { useCallback, useState } from "react";
 import { toast } from "react-toastify";
 import { loadDeckFromIds } from "../lib/api.js";
 import { useDecksContext } from "../contexts/DecksContext.jsx";
+import { useI18n } from "../i18n/useI18n.js";
 
 /** Fetches the cards of a deck given as { main, extra, side } ids and loads it. */
 export function useLoadDeck() {
     const { setDeck } = useDecksContext();
+    const { t } = useI18n();
     const [loading, setLoading] = useState(false);
 
     const loadDeck = useCallback(
@@ -14,18 +16,16 @@ export function useLoadDeck() {
             try {
                 const { deck, missing } = await loadDeckFromIds(deckIds);
                 setDeck(deck);
-                if (missing.length > 0) {
-                    toast.warn(`${missing.length} card(s) not found and skipped.`);
-                }
+                if (missing.length > 0) toast.warn(t("load.missing", { count: missing.length }));
                 return true;
             } catch {
-                toast.error("Failed to fetch card data.");
+                toast.error(t("load.failed"));
                 return false;
             } finally {
                 setLoading(false);
             }
         },
-        [setDeck]
+        [setDeck, t]
     );
 
     return { loadDeck, loading };

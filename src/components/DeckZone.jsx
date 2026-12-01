@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import AreaTitle from "./AreaTitle.jsx";
 import Card from "./Card.jsx";
 import DeckStats from "./DeckStats.jsx";
-import { useDecksContext, ZONE_NAMES } from "../contexts/DecksContext.jsx";
+import { useDecksContext } from "../contexts/DecksContext.jsx";
+import { useI18n } from "../i18n/useI18n.js";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
 import { useRovingFocus } from "../hooks/useRovingFocus.js";
 import { checkAdd, checkMove, ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
@@ -23,6 +24,8 @@ export default function DeckZone({ zone }) {
     const { deck, addCard, removeCard, moveCard } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
     const { format } = useFormat();
+    const { t } = useI18n();
+    const zoneName = t(`zone.${zone}`);
     const cards = deck[zone];
     const { columns, rows } = gridFor(zone, cards.length);
     const roving = useRovingFocus(cards.length, columns);
@@ -88,14 +91,14 @@ export default function DeckZone({ zone }) {
         <section
             id={`${zone}-deck`}
             className={`area deck-zone ${dropClass}`}
-            aria-label={ZONE_NAMES[zone]}
+            aria-label={zoneName}
             onDragOver={onDragOver}
             onDragLeave={(e) => {
                 if (!e.currentTarget.contains(e.relatedTarget)) setDrop(null);
             }}
             onDrop={onDrop}
         >
-            <AreaTitle title={ZONE_NAMES[zone]} areaCardCount={`${cards.length}/${ZONE_LIMITS[zone].max}`}>
+            <AreaTitle title={zoneName} areaCardCount={`${cards.length}/${ZONE_LIMITS[zone].max}`}>
                 <DeckStats deck={cards} />
             </AreaTitle>
             <div
@@ -114,9 +117,9 @@ export default function DeckZone({ zone }) {
                         className={`card ${drop?.index === index ? "drop-before" : ""}`}
                         data-index={index}
                         draggable
-                        aria-label={`${cardLabel(card, format)}, ${index + 1} of ${cards.length}`}
+                        aria-label={t("deck.cardLabel", { card: cardLabel(card, format, t), position: index + 1, total: cards.length })}
                         aria-describedby="deck-card-help"
-                        title="Click: remove · Right-click: move to/from Side Deck · Drag to move"
+                        title={t("deck.cardTitle")}
                         {...roving.itemProps(index, () => setSelectedCard(card))}
                         onKeyDown={(e) => onKeyDown(e, index, card)}
                         onClick={() => removeCard(zone, index)}

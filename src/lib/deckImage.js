@@ -16,7 +16,7 @@ export const IMAGE_LAYOUT = {
 const ZONE_TITLES = { main: "Main Deck", extra: "Extra Deck", side: "Side Deck" };
 
 /** Positions of every card and zone title in the image. */
-export function layoutDeckImage(deck) {
+export function layoutDeckImage(deck, zoneTitles = {}) {
     const L = IMAGE_LAYOUT;
     const width = L.padding * 2 + L.columns * L.cardWidth + (L.columns - 1) * L.gap;
     const items = [];
@@ -26,7 +26,7 @@ export function layoutDeckImage(deck) {
     for (const zone of ZONES) {
         const cards = deck[zone];
         if (cards.length === 0) continue;
-        titles.push({ text: `${ZONE_TITLES[zone]} (${cards.length})`, x: L.padding, y });
+        titles.push({ text: `${zoneTitles[zone] ?? ZONE_TITLES[zone]} (${cards.length})`, x: L.padding, y });
         y += L.titleHeight;
         cards.forEach((card, i) => {
             const row = Math.floor(i / L.columns);
@@ -82,9 +82,9 @@ function drawPlaceholder(ctx, card, x, y) {
 }
 
 /** Draws the deck and returns a PNG blob. */
-export async function renderDeckImage(deck, { name = "", subtitle = "" } = {}) {
+export async function renderDeckImage(deck, { name = "", subtitle = "", zoneTitles = {}, credit = "" } = {}) {
     const L = IMAGE_LAYOUT;
-    const layout = layoutDeckImage(deck);
+    const layout = layoutDeckImage(deck, zoneTitles);
     const canvas = document.createElement("canvas");
     canvas.width = layout.width;
     canvas.height = layout.height;
@@ -115,7 +115,7 @@ export async function renderDeckImage(deck, { name = "", subtitle = "" } = {}) {
 
     ctx.font = "12px sans-serif";
     ctx.fillStyle = "#777";
-    ctx.fillText("Card data and images: YGOPRODeck", L.padding, layout.height - L.padding + 4);
+    ctx.fillText(credit, L.padding, layout.height - L.padding + 4);
 
     return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }

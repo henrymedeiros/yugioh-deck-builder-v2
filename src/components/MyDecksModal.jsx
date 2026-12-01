@@ -1,17 +1,17 @@
 import React from "react";
 import Modal from "./ui/Modal.jsx";
 import { FORMATS } from "../lib/banlist.js";
-
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+import { useI18n } from "../i18n/useI18n.js";
 
 /** Lists the decks saved in this browser. */
 export default function MyDecksModal({ open, onClose, library, currentId }) {
+    const { t, lang } = useI18n();
+    const dateFormat = new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en", { dateStyle: "medium", timeStyle: "short" });
+
     return (
-        <Modal open={open} onClose={onClose} title="My Decks" className="my-decks">
+        <Modal open={open} onClose={onClose} title={t("nav.myDecks")} className="my-decks">
             {library.decks.length === 0 ? (
-                <p className="text-white/70">
-                    No saved decks yet. Give your deck a name and press <strong>Save</strong>.
-                </p>
+                <p className="text-white/70">{t("library.empty")}</p>
             ) : (
                 <ul className="saved-decks">
                     {library.decks.map((saved) => (
@@ -19,8 +19,13 @@ export default function MyDecksModal({ open, onClose, library, currentId }) {
                             <div className="saved-deck-info">
                                 <strong>{saved.name}</strong>
                                 <span>
-                                    {saved.main.length} main · {saved.extra.length} extra · {saved.side.length} side ·{" "}
-                                    {FORMATS[saved.format]?.label ?? saved.format} · {dateFormat.format(saved.updatedAt)}
+                                    {t("library.summary", {
+                                        main: saved.main.length,
+                                        extra: saved.extra.length,
+                                        side: saved.side.length,
+                                        format: FORMATS[saved.format]?.label ?? saved.format,
+                                        date: dateFormat.format(saved.updatedAt),
+                                    })}
                                 </span>
                             </div>
                             <div className="saved-deck-actions">
@@ -30,10 +35,10 @@ export default function MyDecksModal({ open, onClose, library, currentId }) {
                                         if (library.open(saved.id)) onClose();
                                     }}
                                 >
-                                    Open
+                                    {t("library.open")}
                                 </button>
                                 <button className="danger-button" onClick={() => library.remove(saved.id)}>
-                                    Delete
+                                    {t("library.deleteButton")}
                                 </button>
                             </div>
                         </li>

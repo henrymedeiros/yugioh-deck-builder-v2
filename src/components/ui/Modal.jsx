@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { useI18n } from "../../i18n/useI18n.js";
 
 /**
  * Modal built on the native <dialog>, which traps focus, closes on Escape
@@ -6,6 +7,7 @@ import React, { useEffect, useRef } from "react";
  */
 export default function Modal({ open, onClose, title, children, className = "" }) {
     const dialogRef = useRef(null);
+    const { t } = useI18n();
 
     useEffect(() => {
         const dialog = dialogRef.current;
@@ -31,7 +33,7 @@ export default function Modal({ open, onClose, title, children, className = "" }
                 <div className="modal-body">
                     <header className="modal-header">
                         <h2 id="modal-title">{title}</h2>
-                        <button className="modal-close" onClick={onClose} aria-label="Close">
+                        <button className="modal-close" onClick={onClose} aria-label={t("modal.close")}>
                             ✕
                         </button>
                     </header>

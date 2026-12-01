@@ -7,6 +7,7 @@ import { ZONES } from "../lib/deckRules.js";
 import { deckStore } from "../lib/storage.js";
 import { readShareHash } from "../lib/share.js";
 import { useLoadDeck } from "./useLoadDeck.js";
+import { useI18n } from "../i18n/useI18n.js";
 
 const hasMissing = (missing) => ZONES.some((zone) => missing[zone].length > 0);
 const validFormat = (format) => (format in FORMATS ? format : DEFAULT_FORMAT);
@@ -18,6 +19,7 @@ export function useDeckLibrary() {
     const { deck, deckInfo, setDeckInfo, setDeck, clearDeck } = useDecksContext();
     const { format, setFormat } = useFormat();
     const { loadDeck } = useLoadDeck();
+    const { t } = useI18n();
     const [decks, setDecks] = useState(() => deckStore.listDecks());
 
     const refresh = () => setDecks(deckStore.listDecks());
@@ -31,15 +33,15 @@ export function useDeckLibrary() {
     }, [deck, deckInfo]);
 
     function save({ asNew = false } = {}) {
-        const name = deckInfo.name.trim() || "Untitled deck";
+        const name = deckInfo.name.trim() || t("nav.untitled");
         const saved = deckStore.saveDeck({ id: asNew ? undefined : deckInfo.savedId ?? undefined, name, format, deck });
         setDeckInfo({ name, savedId: saved.id });
         refresh();
-        toast.success(`"${name}" saved.`);
+        toast.success(t("library.saved", { name }));
     }
 
     function confirmDiscard() {
-        return !hasUnsavedChanges() || window.confirm("Discard the unsaved changes of the current deck?");
+        return !hasUnsavedChanges() || window.confirm(t("library.discard"));
     }
 
     function open(id) {
@@ -54,7 +56,7 @@ export function useDeckLibrary() {
 
     function remove(id) {
         const saved = decks.find((d) => d.id === id);
-        if (!saved || !window.confirm(`Delete "${saved.name}"? This can't be undone.`)) return;
+        if (!saved || !window.confirm(t("library.delete", { name: saved.name }))) return;
         deckStore.deleteDeck(id);
         if (deckInfo.savedId === id) setDeckInfo((info) => ({ ...info, savedId: null }));
         refresh();
@@ -74,6 +76,7 @@ export function useAutosave() {
     const { deck, deckInfo, setDeckInfo, setDeck } = useDecksContext();
     const { format, setFormat } = useFormat();
     const { loadDeck } = useLoadDeck();
+    const { t } = useI18n();
     const started = useRef(false);
     const restored = useRef(false);
 
@@ -85,7 +88,7 @@ export function useAutosave() {
         const shared = readShareHash(window.location.hash);
         if (shared) {
             window.history.replaceState(null, "", window.location.pathname + window.location.search);
-            keepUnsavedWork(current);
+            keepUnsavedWork(current, t);
             setDeckInfo({ name: shared.name, savedId: null });
             loadDeck(shared.ids).finally(() => (restored.current = true));
             return;
@@ -104,6 +107,7 @@ export function useAutosave() {
             setDeck(current.deck);
             restored.current = true;
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [loadDeck, setDeck, setDeckInfo, setFormat]);
 
     useEffect(() => {
@@ -117,13 +121,13 @@ export function useAutosave() {
  * Before a share link replaces the deck being edited, saves that deck to
  * My Decks if it has cards that aren't saved there.
  */
-function keepUnsavedWork(current) {
+function keepUnsavedWork(current, t) {
     if (!current || hasMissing(current.missing)) return;
     const total = ZONES.reduce((sum, zone) => sum + current.ids[zone].length, 0);
     if (total === 0) return;
     const saved = current.savedId && deckStore.getDeck(current.savedId);
     if (saved && sameIds(saved.ids, current.ids)) return;
-    const name = `${current.name?.trim() || "Untitled deck"} (autosaved)`;
+    const name = `${current.name?.trim() || t("nav.untitled")} ${t("library.autosavedSuffix")}`;
     deckStore.saveDeck({ name, format: validFormat(current.format), deck: current.deck });
-    toast.info(`Your previous deck was saved to My Decks as "${name}".`);
+    toast.info(t("library.autosaved", { name }));
 }

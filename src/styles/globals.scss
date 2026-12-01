@@ -50,6 +50,19 @@ footer{
     line-height: $footer-height;
 }
 
+.app-footer{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    .language-select select{
+        background-color: #000;
+        color: #fff;
+        border: 1px solid #555;
+        line-height: normal;
+    }
+}
+
 .appSections{
     min-height: calc(100% - $nav-height - $footer-height);
     width: 100%;

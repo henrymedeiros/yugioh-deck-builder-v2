@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import Modal from "./ui/Modal.jsx";
+import { useI18n } from "../i18n/useI18n.js";
 
 /** Paste a ydke:// string or the text of a .ydk file. */
 export default function ImportTextModal({ open, onClose, onImport }) {
+    const { t } = useI18n();
     const [text, setText] = useState("");
     const [error, setError] = useState("");
 
@@ -13,14 +15,14 @@ export default function ImportTextModal({ open, onClose, onImport }) {
             setError("");
             onClose();
         } else {
-            setError("This is not a ydke:// link or .ydk deck.");
+            setError(t("import.invalid"));
         }
     }
 
     return (
-        <Modal open={open} onClose={onClose} title="Import deck from text">
+        <Modal open={open} onClose={onClose} title={t("import.title")}>
             <form onSubmit={submit} className="import-form">
-                <label htmlFor="import-text">Paste a ydke:// link (EDOPro, YGO Omega, YGOPRODeck) or the content of a .ydk file:</label>
+                <label htmlFor="import-text">{t("import.label")}</label>
                 <textarea
                     id="import-text"
                     rows={6}
@@ -36,7 +38,7 @@ export default function ImportTextModal({ open, onClose, onImport }) {
                     </p>
                 )}
                 <button className="nav-button self-end" type="submit" disabled={!text.trim()}>
-                    Import
+                    {t("import.submit")}
                 </button>
             </form>
         </Modal>

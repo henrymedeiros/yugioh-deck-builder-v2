@@ -86,3 +86,29 @@ export function fetchArchetypes() {
         });
     return archetypesRequest;
 }
+
+const translations = new Map();
+
+/**
+ * Name and text of a card in another language (the API has French, German,
+ * Italian and Portuguese). Null when the card has no translation.
+ */
+export function fetchCardTranslation(id, language) {
+    const key = `${language}:${id}`;
+    if (!translations.has(key)) {
+        translations.set(
+            key,
+            axios
+                .get(API_URL, { params: { id, language } })
+                .then((response) => {
+                    const card = response.data.data?.[0];
+                    return card ? { name: card.name, desc: card.desc } : null;
+                })
+                .catch(() => {
+                    translations.delete(key);
+                    return null;
+                })
+        );
+    }
+    return translations.get(key);
+}

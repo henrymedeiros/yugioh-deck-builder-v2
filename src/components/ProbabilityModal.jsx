@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import Modal from "./ui/Modal.jsx";
 import { useDecksContext } from "../contexts/DecksContext.jsx";
 import { atLeast, groupProbability } from "../lib/probability.js";
+import { useI18n } from "../i18n/useI18n.js";
 
 const percent = (p) => `${(p * 100).toFixed(1)}%`;
 
@@ -19,6 +20,7 @@ function useMainDeckCards() {
 }
 
 function Condition({ condition, index, cards, usedElsewhere, onChange, onRemove, handSize, deckSize }) {
+    const { t } = useI18n();
     const size = condition.names.reduce((sum, name) => sum + (cards.find((c) => c.name === name)?.copies ?? 0), 0);
     const chance = size > 0 ? atLeast({ deckSize, copies: size, handSize, min: condition.min }) : null;
 
@@ -29,10 +31,10 @@ function Condition({ condition, index, cards, usedElsewhere, onChange, onRemove,
 
     return (
         <fieldset className="condition">
-            <legend>Condition {index + 1}</legend>
+            <legend>{t("odds.condition", { number: index + 1 })}</legend>
             <div className="condition-header">
                 <label>
-                    At least{" "}
+                    {t("odds.atLeast")}{" "}
                     <input
                         type="number"
                         min="1"
@@ -40,12 +42,12 @@ function Condition({ condition, index, cards, usedElsewhere, onChange, onRemove,
                         value={condition.min}
                         onChange={(e) => onChange({ ...condition, min: Math.max(1, Math.min(handSize, Number(e.target.value) || 1)) })}
                     />{" "}
-                    of the cards below ({size} in deck)
+                    {t("odds.ofCards", { count: size })}
                 </label>
                 {chance != null && <strong>{percent(chance)}</strong>}
                 {onRemove && (
                     <button className="danger-button" onClick={onRemove}>
-                        Remove
+                        {t("odds.remove")}
                     </button>
                 )}
             </div>
@@ -62,7 +64,7 @@ function Condition({ condition, index, cards, usedElsewhere, onChange, onRemove,
                                     onChange={() => toggle(name)}
                                 />
                                 {name} ×{copies}
-                                {takenBy && <span className="text-xs"> (in condition {takenBy})</span>}
+                                {takenBy && <span className="text-xs"> {t("odds.inCondition", { number: takenBy })}</span>}
                             </label>
                         </li>
                     );
@@ -75,6 +77,7 @@ function Condition({ condition, index, cards, usedElsewhere, onChange, onRemove,
 /** Chance to open with combinations of cards (e.g. 1 starter and 1 extender). */
 export default function ProbabilityModal({ open, onClose }) {
     const { deck } = useDecksContext();
+    const { t } = useI18n();
     const cards = useMainDeckCards();
     const deckSize = deck.main.length;
     const [handSize, setHandSize] = useState(5);
@@ -96,32 +99,32 @@ export default function ProbabilityModal({ open, onClose }) {
     const update = (id, next) => setConditions((list) => list.map((c) => (c.id === id ? next : c)));
 
     return (
-        <Modal open={open} onClose={onClose} title="Probability calculator" className="probability">
+        <Modal open={open} onClose={onClose} title={t("odds.title")} className="probability">
             {deckSize < handSize ? (
-                <p>The Main Deck needs at least {handSize} cards.</p>
+                <p>{t("odds.tooSmall", { size: handSize })}</p>
             ) : (
                 <>
                     <div className="tool-bar">
                         <fieldset className="segmented">
-                            <legend className="sr-only">Hand size</legend>
+                            <legend className="sr-only">{t("odds.handSize")}</legend>
                             <label>
                                 <input type="radio" name="hand-size" checked={handSize === 5} onChange={() => setHandSize(5)} />
-                                Going first (5)
+                                {t("hand.first")}
                             </label>
                             <label>
                                 <input type="radio" name="hand-size" checked={handSize === 6} onChange={() => setHandSize(6)} />
-                                Going second (6)
+                                {t("hand.second")}
                             </label>
                         </fieldset>
-                        <span className="text-white/70">{deckSize} cards in the Main Deck</span>
+                        <span className="text-white/70">{t("odds.deckSize", { count: deckSize })}</span>
                     </div>
 
                     <p className="result" aria-live="polite">
                         {combined == null ? (
-                            "Pick cards in a condition to see the chance of opening with them."
+                            t("odds.pick")
                         ) : (
                             <>
-                                Chance to open with {active.length > 1 ? "all conditions" : "this condition"}:{" "}
+                                {active.length > 1 ? t("odds.all") : t("odds.one")}{" "}
                                 <strong>{percent(combined)}</strong>
                             </>
                         )}
@@ -151,7 +154,7 @@ export default function ProbabilityModal({ open, onClose }) {
                         })}
                     </div>
                     <button className="nav-button mt-3" onClick={() => setConditions((list) => [...list, newCondition()])}>
-                        + Add condition
+                        {t("odds.add")}
                     </button>
                 </>
             )}

@@ -8,6 +8,7 @@ import { useRovingFocus } from "../hooks/useRovingFocus.js";
 import { endDrag, startDrag } from "../utils/dragState.js";
 import { cardLabel } from "../utils/cardLabel.js";
 import { useFormat } from "../contexts/FormatContext.jsx";
+import { useI18n } from "../i18n/useI18n.js";
 
 function Centered({ children }) {
     return <div className="h-full flex flex-col items-center justify-center text-center">{children}</div>;
@@ -18,6 +19,7 @@ export default function CardsList() {
     const { setSelectedCard } = useSelectedCardContext();
     const { cards, status, nextOffset, loadMore } = useSearchContext();
     const { format } = useFormat();
+    const { t } = useI18n();
     const triggerRef = useRef(null);
     const roving = useRovingFocus(cards.length, 4);
     const loadMoreRef = useRef(loadMore);
@@ -39,29 +41,29 @@ export default function CardsList() {
 
     let content;
     if (status === "idle") {
-        content = <Centered>No results. Use filters or search bar to search for a card.</Centered>;
+        content = <Centered>{t("search.idle")}</Centered>;
     } else if (status === "loading") {
         content = (
             <Centered>
                 <MoonLoader color="#fff" speedMultiplier={0.75} />
-                <strong className="pt-5">Loading...</strong>
+                <strong className="pt-5">{t("search.loading")}</strong>
             </Centered>
         );
     } else if (status === "error") {
-        content = <Centered>Could not reach the card database. Try again.</Centered>;
+        content = <Centered>{t("search.error")}</Centered>;
     } else if (cards.length === 0) {
-        content = <Centered>No card matching your query was found.</Centered>;
+        content = <Centered>{t("search.none")}</Centered>;
     } else {
         content = (
-            <div className="grid grid-cols-4 gap-x-1 gap-y-2" role="list" aria-label="Search results">
+            <div className="grid grid-cols-4 gap-x-1 gap-y-2" role="list" aria-label={t("search.results")}>
                 {cards.map((card, index) => (
                     <div
                         key={card.id}
                         role="listitem"
                         className="search-card"
-                        aria-label={cardLabel(card, format)}
+                        aria-label={cardLabel(card, format, t)}
                         aria-describedby="search-card-help"
-                        title="Click: add to deck · Right-click: add to Side Deck · Drag to a deck"
+                        title={t("search.cardTitle")}
                         draggable
                         {...roving.itemProps(index, () => setSelectedCard(card))}
                         onKeyDown={(e) => {
@@ -101,7 +103,7 @@ export default function CardsList() {
                 {status === "loadingMore" && (
                     <div className="flex flex-col items-center justify-center my-3">
                         <MoonLoader size={32} color="#fff" speedMultiplier={0.75} />
-                        <strong className="pt-3 text-xs">Loading more...</strong>
+                        <strong className="pt-3 text-xs">{t("search.loadingMore")}</strong>
                     </div>
                 )}
                 <div ref={triggerRef} className="h-1" aria-hidden="true" />

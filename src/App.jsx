@@ -13,9 +13,11 @@ import { BrowserRouter as Router } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import React from "react";
 import { useAutosave } from "./hooks/useDeckLibrary.js";
+import { useI18n } from "./i18n/useI18n.js";
 
 function App() {
     useAutosave();
+    const { t } = useI18n();
     return (
         <Router>
             <div className="app">
@@ -37,11 +39,10 @@ function App() {
                 </div>
                 <Footer></Footer>
                 <p id="search-card-help" className="sr-only">
-                    Enter adds the card to the deck, S adds it to the Side Deck. Arrow keys move between cards.
+                    {t("search.help")}
                 </p>
                 <p id="deck-card-help" className="sr-only">
-                    Enter or Delete removes the card, S moves it to or from the Side Deck, Alt plus Left or Right
-                    arrow changes its position. Arrow keys move between cards.
+                    {t("deck.help")}
                 </p>
             </div>
         </Router>

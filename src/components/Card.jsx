@@ -1,6 +1,7 @@
 import React from "react";
 import { useFormat } from "../contexts/FormatContext.jsx";
 import { banStatus } from "../lib/banlist.js";
+import { useI18n } from "../i18n/useI18n.js";
 
 const BADGES = {
     Forbidden: { label: "0", className: "ban-badge--forbidden" },
@@ -10,6 +11,7 @@ const BADGES = {
 
 const CardItem = ({ cardData }) => {
     const { format } = useFormat();
+    const { t } = useI18n();
     const status = banStatus(cardData, format);
     const badge = BADGES[status];
 
@@ -17,7 +19,7 @@ const CardItem = ({ cardData }) => {
         <div className="cardItem">
             <img src={cardData.imgUrl} alt="" loading="lazy" draggable={false} />
             {badge && (
-                <span className={`ban-badge ${badge.className}`} title={status} aria-label={status}>
+                <span className={`ban-badge ${badge.className}`} title={t(`ban.${status}`)} aria-hidden="true">
                     {badge.label}
                 </span>
             )}

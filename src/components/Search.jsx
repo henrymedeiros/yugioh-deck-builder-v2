@@ -4,6 +4,7 @@ import { extraDeckMonsterTypes, mainDeckTypes } from "../lib/constants";
 import { fetchArchetypes } from "../lib/api";
 import { FORMATS } from "../lib/banlist";
 import { useFormat } from "../contexts/FormatContext";
+import { useI18n } from "../i18n/useI18n.js";
 import {
     activeFilterCount,
     ATTRIBUTES,
@@ -45,6 +46,7 @@ function Select({ value, onChange, placeholder, options, ...props }) {
 
 /** ATK/DEF filter: comparison (≥ = ≤) plus a number, stored as "gte2500". */
 function ComparisonField({ label, raw, onChange }) {
+    const { t } = useI18n();
     const [draft, setDraft] = useState(() => parseComparison(raw));
     const labelId = useId();
     // Follow changes made elsewhere (e.g. "Clear all"), but keep a chosen
@@ -63,7 +65,7 @@ function ComparisonField({ label, raw, onChange }) {
         <div className="filter-field">
             <span id={labelId}>{label}</span>
             <div className="comparison" role="group" aria-labelledby={labelId}>
-                <select aria-label={`${label} comparison`} value={draft.op} onChange={(e) => update({ ...draft, op: e.target.value })}>
+                <select aria-label={t("search.comparison", { label })} value={draft.op} onChange={(e) => update({ ...draft, op: e.target.value })}>
                     {Object.entries(COMPARISONS).map(([key, symbol]) => (
                         <option key={key} value={key}>
                             {symbol}
@@ -88,6 +90,7 @@ function ComparisonField({ label, raw, onChange }) {
 const Search = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const { format } = useFormat();
+    const { t } = useI18n();
     const [showFilters, setShowFilters] = useState(() => activeFilterCount(searchParams) > 0);
     const [archetypes, setArchetypes] = useState([]);
     const archetypeListId = useId();
@@ -137,25 +140,25 @@ const Search = () => {
             <div className="searchBar">
                 <select
                     className="search-mode"
-                    aria-label="Search in"
+                    aria-label={t("search.in")}
                     value={textMode}
                     onChange={(e) => {
                         const mode = e.target.value;
                         setParams({ [textMode]: "", [mode]: text, in: mode === "desc" ? "desc" : "" });
                     }}
                 >
-                    <option value="fname">Name</option>
-                    <option value="desc">Card text</option>
+                    <option value="fname">{t("search.name")}</option>
+                    <option value="desc">{t("search.text")}</option>
                 </select>
                 <input
                     type="search"
-                    placeholder={textMode === "fname" ? "Search card names..." : "Search card text..."}
-                    aria-label={textMode === "fname" ? "Card name" : "Card text"}
+                    placeholder={textMode === "fname" ? t("search.namePlaceholder") : t("search.textPlaceholder")}
+                    aria-label={textMode === "fname" ? t("search.name") : t("search.text")}
                     value={text}
                     onChange={(e) => setParams({ [textMode]: e.target.value })}
                 />
                 {text && (
-                    <button className="clearSearch" aria-label="Clear search" onClick={() => setParams({ [textMode]: "" })}>
+                    <button className="clearSearch" aria-label={t("search.clear")} onClick={() => setParams({ [textMode]: "" })}>
                         ✕
                     </button>
                 )}
@@ -168,14 +171,15 @@ const Search = () => {
                     aria-controls="search-filters"
                     onClick={() => setShowFilters((value) => !value)}
                 >
-                    Filters{filterCount > 0 && ` (${filterCount})`} {showFilters ? "▴" : "▾"}
+                    {t("search.filters")}
+                    {filterCount > 0 && ` (${filterCount})`} {showFilters ? "▴" : "▾"}
                 </button>
                 <label className="sort-field">
-                    Sort:{" "}
+                    {t("search.sort")}{" "}
                     <select value={get("sort")} onChange={(e) => setParams({ sort: e.target.value })}>
-                        {Object.entries(SORT_OPTIONS).map(([value, label]) => (
+                        {Object.keys(SORT_OPTIONS).map((value) => (
                             <option key={value} value={value}>
-                                {label}
+                                {t(`search.sort.${value || "name"}`)}
                             </option>
                         ))}
                     </select>
@@ -184,33 +188,33 @@ const Search = () => {
 
             {showFilters && (
                 <div id="search-filters" className="search-filters">
-                    <Field label="Card type">
+                    <Field label={t("search.cardType")}>
                         <select value={type} onChange={(e) => changeType(e.target.value)}>
-                            <option value="">Any</option>
+                            <option value="">{t("search.any")}</option>
                             <option value="Spell Card">Spell Card</option>
                             <option value="Trap Card">Trap Card</option>
-                            <optgroup label="Main Deck monsters">
-                                {MAIN_MONSTER_TYPES.map((t) => (
-                                    <option key={t}>{t}</option>
+                            <optgroup label={t("search.mainMonsters")}>
+                                {MAIN_MONSTER_TYPES.map((cardType) => (
+                                    <option key={cardType}>{cardType}</option>
                                 ))}
                             </optgroup>
-                            <optgroup label="Extra Deck monsters">
-                                {EXTRA_MONSTER_TYPES.map((t) => (
-                                    <option key={t}>{t}</option>
+                            <optgroup label={t("search.extraMonsters")}>
+                                {EXTRA_MONSTER_TYPES.map((cardType) => (
+                                    <option key={cardType}>{cardType}</option>
                                 ))}
                             </optgroup>
                         </select>
                     </Field>
 
-                    <Field label={type === "Spell Card" ? "Spell type" : type === "Trap Card" ? "Trap type" : "Monster type"}>
-                        <Select value={get("race")} onChange={(v) => setParams({ race: v })} placeholder="Any" options={raceOptionsFor(type)} />
+                    <Field label={t(type === "Spell Card" ? "search.spellType" : type === "Trap Card" ? "search.trapType" : "search.monsterType")}>
+                        <Select value={get("race")} onChange={(v) => setParams({ race: v })} placeholder={t("search.any")} options={raceOptionsFor(type)} />
                     </Field>
 
-                    <Field label="Archetype">
+                    <Field label={t("search.archetype")}>
                         <input
                             list={archetypeListId}
                             value={get("archetype")}
-                            placeholder="Any"
+                            placeholder={t("search.any")}
                             onChange={(e) => setParams({ archetype: e.target.value })}
                         />
                     </Field>
@@ -222,22 +226,22 @@ const Search = () => {
 
                     {!isSpellOrTrap && (
                         <>
-                            <Field label="Attribute">
-                                <Select value={get("attribute")} onChange={(v) => setParams({ attribute: v })} placeholder="Any" options={ATTRIBUTES} />
+                            <Field label={t("search.attribute")}>
+                                <Select value={get("attribute")} onChange={(v) => setParams({ attribute: v })} placeholder={t("search.any")} options={ATTRIBUTES} />
                             </Field>
                             {isLink ? (
-                                <Field label="Link rating">
-                                    <Select value={get("link")} onChange={(v) => setParams({ link: v })} placeholder="Any" options={LINK_RATINGS} />
+                                <Field label={t("search.link")}>
+                                    <Select value={get("link")} onChange={(v) => setParams({ link: v })} placeholder={t("search.any")} options={LINK_RATINGS} />
                                 </Field>
                             ) : (
-                                <Field label="Level / Rank">
-                                    <Select value={get("level")} onChange={(v) => setParams({ level: v })} placeholder="Any" options={LEVELS} />
+                                <Field label={t("search.level")}>
+                                    <Select value={get("level")} onChange={(v) => setParams({ level: v })} placeholder={t("search.any")} options={LEVELS} />
                                 </Field>
                             )}
                             <ComparisonField label="ATK" raw={searchParams.get("atk")} onChange={(v) => setParams({ atk: v })} />
                             {!isLink && <ComparisonField label="DEF" raw={searchParams.get("def")} onChange={(v) => setParams({ def: v })} />}
-                            <Field label="Pendulum scale">
-                                <Select value={get("scale")} onChange={(v) => setParams({ scale: v })} placeholder="Any" options={SCALES} />
+                            <Field label={t("search.scale")}>
+                                <Select value={get("scale")} onChange={(v) => setParams({ scale: v })} placeholder={t("search.any")} options={SCALES} />
                             </Field>
                         </>
                     )}
@@ -248,11 +252,11 @@ const Search = () => {
                             checked={get("legal") === "1"}
                             onChange={(e) => setParams({ legal: e.target.checked ? "1" : "" })}
                         />
-                        Only cards released in {FORMATS[format].label}
+                        {t("search.legal", { format: FORMATS[format].label })}
                     </label>
 
                     <button className="clear-filters" onClick={() => setSearchParams(new URLSearchParams(), { replace: true })}>
-                        Clear all
+                        {t("search.clearAll")}
                     </button>
                 </div>
             )}
