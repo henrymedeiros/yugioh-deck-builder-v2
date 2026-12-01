@@ -482,3 +482,44 @@ footer{
     outline: 3px solid #4ea8de;
     outline-offset: 1px;
 }
+
+.tool-bar{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.segmented{
+    display: flex;
+    gap: 12px;
+    label{
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+    }
+}
+
+.test-hand{
+    max-width: min(1000px, calc(100vw - 32px));
+    .hand{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        li{
+            width: calc((100% - 5 * 8px) / 6);
+            min-width: 100px;
+        }
+        img{
+            width: 100%;
+            aspect-ratio: 421 / 614;
+        }
+    }
+}
+
+.nav-button:disabled{
+    opacity: 0.5;
+    cursor: default;
+}

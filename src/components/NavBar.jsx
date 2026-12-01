@@ -8,6 +8,7 @@ import { parseYdk, toYdk } from "../lib/ydk";
 import { downloadFile } from "../utils/download";
 import Menu from "./ui/Menu.jsx";
 import MyDecksModal from "./MyDecksModal.jsx";
+import TestHandModal from "./TestHandModal.jsx";
 
 const ids = (cards) => cards.map((card) => card.id);
 
@@ -19,6 +20,8 @@ function NavBar() {
     const { loadDeck, loading } = useLoadDeck();
     const library = useDeckLibrary();
     const [myDecksOpen, setMyDecksOpen] = useState(false);
+    // Which tool modal is open: "hand" or null.
+    const [tool, setTool] = useState(null);
     const fileInputRef = useRef(null);
 
     // Ctrl+S / Cmd+S saves the deck.
@@ -87,6 +90,8 @@ function NavBar() {
         },
     ];
 
+    const toolItems = [{ label: "Test hand", onSelect: () => setTool("hand") }];
+
     return (
         <header id="appNavbar" className="flex w-full items-center justify-between gap-4 mx-auto">
             <div className="flex items-center gap-2 shrink-0">
@@ -119,10 +124,12 @@ function NavBar() {
                 <button className="nav-button" onClick={library.startNew}>
                     New
                 </button>
+                <Menu label="Tools" items={toolItems} />
                 <Menu label="File" items={fileItems} />
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} hidden accept=".ydk" />
             </nav>
 
+            <TestHandModal open={tool === "hand"} onClose={() => setTool(null)} />
             <MyDecksModal
                 open={myDecksOpen}
                 onClose={() => setMyDecksOpen(false)}
