@@ -2,6 +2,7 @@ import React from "react";
 import { useDecksContext, ZONE_NAMES } from "../contexts/DecksContext.jsx";
 import { useFormat } from "../contexts/FormatContext.jsx";
 import { FORMATS } from "../lib/banlist.js";
+import { sortDeck } from "../lib/sort.js";
 
 const LIMIT_NAMES = { 0: "Forbidden", 1: "Limited", 2: "Semi-Limited" };
 
@@ -65,12 +66,24 @@ function StatusText() {
     );
 }
 
-/** Format picker and a line telling if the deck is legal in it. */
+function SortButton() {
+    const { deck, setDeck } = useDecksContext();
+    return (
+        <button className="sort-button" onClick={() => setDeck(sortDeck(deck))} title="Sort monsters, spells and traps">
+            Sort deck
+        </button>
+    );
+}
+
+/** Format picker, a line telling if the deck is legal in it, and deck actions. */
 export default function DeckStatus() {
     return (
-        <div className="deck-status" role="status">
+        <div className="deck-status">
             <FormatSelect />
-            <StatusText />
+            <div role="status" className="min-w-0 flex-1">
+                <StatusText />
+            </div>
+            <SortButton />
         </div>
     );
 }
