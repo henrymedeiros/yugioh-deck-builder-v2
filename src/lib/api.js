@@ -1,0 +1,47 @@
+import axios from "axios";
+import { toCard } from "./cards.js";
+import { ZONES } from "./deckRules.js";
+
+export const API_URL = "https://db.ygoprodeck.com/api/v7/cardinfo.php";
+
+/** Fetches cards by id and returns a Map of id -> card. */
+export async function fetchCardsByIds(ids) {
+    const unique = [...new Set(ids.map(String))];
+    const cardsById = new Map();
+    if (unique.length === 0) return cardsById;
+
+    let response;
+    try {
+        response = await axios.get(API_URL, { params: { id: unique.join(","), misc: "yes" } });
+    } catch (error) {
+        if (error.response?.status === 400) return cardsById; // none of the ids exist
+        throw error;
+    }
+    for (const apiCard of response.data.data ?? []) {
+        cardsById.set(apiCard.id, toCard(apiCard));
+    }
+    return cardsById;
+}
+
+/**
+ * Turns { main, extra, side } lists of ids into a deck of cards.
+ * Ids the API doesn't know are skipped and returned in `missing`.
+ */
+export function resolveDeck(deckIds, cardsById) {
+    const deck = { main: [], extra: [], side: [] };
+    const missing = [];
+    for (const zone of ZONES) {
+        for (const id of deckIds[zone] ?? []) {
+            const card = cardsById.get(Number(id));
+            if (card) deck[zone].push(card);
+            else missing.push(String(id));
+        }
+    }
+    return { deck, missing };
+}
+
+/** Fetches the cards of a deck given as lists of ids. */
+export async function loadDeckFromIds(deckIds) {
+    const allIds = ZONES.flatMap((zone) => deckIds[zone] ?? []);
+    return resolveDeck(deckIds, await fetchCardsByIds(allIds));
+}

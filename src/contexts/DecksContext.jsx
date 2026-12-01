@@ -1,25 +1,68 @@
-// DecksContext.jsx
-import React, { createContext, useContext, useState } from 'react'
+import React, { createContext, useCallback, useContext, useMemo, useReducer, useRef } from "react";
+import { toast } from "react-toastify";
+import { deckReducer } from "../lib/deckReducer.js";
+import { checkAdd, checkMove, emptyDeck, validateDeck, zoneFor } from "../lib/deckRules.js";
 
-const DecksContext = createContext()
+const DecksContext = createContext();
+
+export const ZONE_NAMES = { main: "Main Deck", extra: "Extra Deck", side: "Side Deck" };
+
+function rejectionMessage(reason, card, zone) {
+    switch (reason) {
+        case "wrong-zone":
+            return `${card.name} can't go in the ${ZONE_NAMES[zone]}.`;
+        case "zone-full":
+            return `${ZONE_NAMES[zone]} is full!`;
+        case "max-copies":
+            return "Cannot have more than 3 copies of a card in a deck!";
+        default:
+            return "That card can't be moved there.";
+    }
+}
 
 export function DecksProvider({ children }) {
-  const [decks, setDecks] = useState({
-    mainDeck: [],
-    extraDeck: [],
-    sideDeck: [] // not implemented
-  })
-  return (
-    <DecksContext.Provider value={{ decks, setDecks }}>
-      {children}
-    </DecksContext.Provider>
-  )
+    const [deck, dispatch] = useReducer(deckReducer, undefined, emptyDeck);
+    // Latest deck for the checks below, so the callbacks can stay stable.
+    const deckRef = useRef(deck);
+    deckRef.current = deck;
+
+    const addCard = useCallback((card, zone = zoneFor(card)) => {
+        const result = checkAdd(deckRef.current, card, zone);
+        if (!result.ok) {
+            toast(rejectionMessage(result.reason, card, zone));
+            return false;
+        }
+        dispatch({ type: "add", card, zone });
+        return true;
+    }, []);
+
+    const moveCard = useCallback((from, index, to, toIndex) => {
+        const result = checkMove(deckRef.current, from, index, to);
+        if (!result.ok) {
+            toast(rejectionMessage(result.reason, deckRef.current[from][index], to));
+            return false;
+        }
+        dispatch({ type: "move", from, index, to, toIndex });
+        return true;
+    }, []);
+
+    const removeCard = useCallback((zone, index) => dispatch({ type: "remove", zone, index }), []);
+    const setDeck = useCallback((newDeck) => dispatch({ type: "set", deck: newDeck }), []);
+    const clearDeck = useCallback(() => dispatch({ type: "clear" }), []);
+
+    const issues = useMemo(() => validateDeck(deck), [deck]);
+
+    const value = useMemo(
+        () => ({ deck, issues, addCard, moveCard, removeCard, setDeck, clearDeck }),
+        [deck, issues, addCard, moveCard, removeCard, setDeck, clearDeck]
+    );
+    return <DecksContext.Provider value={value}>{children}</DecksContext.Provider>;
 }
 
 export function useDecksContext() {
-  const context = useContext(DecksContext)
-  if (!context) {
-    throw new Error('DecksContext must be used within a DecksProvider')
-  }
-  return context
+    const context = useContext(DecksContext);
+    if (!context) {
+        throw new Error("DecksContext must be used within a DecksProvider");
+    }
+    return context;
 }

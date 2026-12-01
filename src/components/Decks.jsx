@@ -1,14 +1,15 @@
-import React from 'react'
-import MainDeck from './MainDeck'
-import ExtraDeck from './ExtraDeck'
+import React from "react";
+import DeckZone from "./DeckZone.jsx";
+import DeckStatus from "./DeckStatus.jsx";
 
 function Decks() {
-  return (
-    <div className='decks'>
-        <MainDeck></MainDeck>
-        <ExtraDeck></ExtraDeck>
-    </div>
-  )
+    return (
+        <div className="decks">
+            <DeckStatus />
+            <DeckZone zone="main" />
+            <DeckZone zone="extra" />
+        </div>
+    );
 }
 
-export default Decks
+export default Decks;

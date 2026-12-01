@@ -44,7 +44,7 @@ function DeckStats({ deck }) {
 
     const calculateAvgPrice = (cards) => {
         return cards.reduce((sum, card) => {
-            return sum + averageWithoutOutliers(Object.values(card.prices[0]));
+            return sum + averageWithoutOutliers(Object.values(card.prices));
         }, 0);
     };
 

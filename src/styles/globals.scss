@@ -63,8 +63,22 @@ footer{
 }
 
 .decks{
-    height: calc(100% - $margin-between-sections); // 10px margin sections
+    height: 100%;
     width: 55%;
+    display: flex;
+    flex-direction: column;
+    gap: $margin-between-sections;
+}
+
+.deck-status{
+    font-size: 13px;
+    line-height: 20px;
+    margin-bottom: -6px;
+    &.deck-status--issues ul{
+        list-style: disc;
+        padding-left: 20px;
+        margin-top: 4px;
+    }
 }
 
 .cardsSearch{
@@ -80,38 +94,48 @@ footer{
     border: 1px solid $border-color;
 }
 
-#main-deck{
-    height: 75%;
-    margin-bottom: $margin-between-sections;
-}
-
-#extra-deck{
-    height: 25%;
-}
-
-#extra-deck .flex-mode{
+.deck-zone{
     display: flex;
-    width: 100%;
-    .card{
-        max-width: 98px;
-    }
-    .card:not(:first-child){
-        margin-left: calc(-3%);
-    }
-
-
+    flex-direction: column;
+    min-height: 0;
 }
 
-#extra-deck .grid-mode {
+#main-deck{
+    flex: 3 1 0;
+}
+
+#extra-deck, #side-deck{
+    flex: 1 1 0;
+}
+
+.deck-grid{
+    flex: 1;
+    min-height: 0;
     display: grid;
-    gap: 5px;
-    width: 100%;
-    grid-template-columns: repeat(10, 1fr);
-    img{
-        object-fit: cover;
+    gap: 6px;
+    padding: 8px;
+    .card{
+        min-height: 0;
+        min-width: 0;
+        cursor: pointer;
+    }
+    .cardItem, .cardItem img{
+        height: 100%;
+        width: 100%;
+        max-width: none;
+        object-fit: contain;
     }
 }
 
+.nav-button{
+    background-color: $btn-color;
+    color: $bg-color;
+    padding: 4px 8px;
+    &:disabled{
+        opacity: 0.6;
+        cursor: wait;
+    }
+}
 
 .Search{
     grid-area: search;
