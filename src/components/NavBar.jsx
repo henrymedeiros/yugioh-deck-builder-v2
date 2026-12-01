@@ -7,6 +7,9 @@ import { DECKS_CLEARED } from "../lib/constants";
 import { toYdk } from "../lib/ydk";
 import { encodeYdke, parseDeckText, readShareHash, shareUrl, toTextList } from "../lib/share";
 import { copyText } from "../utils/clipboard";
+import { renderDeckImage } from "../lib/deckImage";
+import { FORMATS } from "../lib/banlist";
+import { useFormat } from "../contexts/FormatContext";
 import { downloadFile } from "../utils/download";
 import Menu from "./ui/Menu.jsx";
 import MyDecksModal from "./MyDecksModal.jsx";
@@ -24,6 +27,8 @@ function NavBar() {
     const { deck, deckInfo, setDeckInfo, clearDeck } = useDecksContext();
     const { loadDeck, loading } = useLoadDeck();
     const library = useDeckLibrary();
+    const { format } = useFormat();
+    const [renderingImage, setRenderingImage] = useState(false);
     const [myDecksOpen, setMyDecksOpen] = useState(false);
     // Which tool modal is open: "hand", "odds", "import" or null.
     const [tool, setTool] = useState(null);
@@ -82,6 +87,24 @@ function NavBar() {
 
     const isEmpty = deck.main.length + deck.extra.length + deck.side.length === 0;
 
+    async function downloadImage() {
+        setRenderingImage(true);
+        try {
+            const subtitle = [
+                FORMATS[format].label,
+                `${deck.main.length} main`,
+                `${deck.extra.length} extra`,
+                `${deck.side.length} side`,
+            ].join(" · ");
+            const blob = await renderDeckImage(deck, { name: deckInfo.name, subtitle });
+            downloadFile(`${fileName(deckInfo.name)}.png`, blob);
+        } catch {
+            toast.error("Could not create the image.");
+        } finally {
+            setRenderingImage(false);
+        }
+    }
+
     function handleFileChange(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -133,6 +156,7 @@ function NavBar() {
         { label: "Copy share link", onSelect: () => copy(shareUrl(deckIds(deck), deckInfo.name), "Share link"), disabled: isEmpty },
         { label: "Copy ydke:// (EDOPro, Omega)", onSelect: () => copy(encodeYdke(deckIds(deck)), "ydke:// link"), disabled: isEmpty },
         { label: "Copy card list (text)", onSelect: () => copy(toTextList(deck, deckInfo.name), "Card list"), disabled: isEmpty },
+        { label: renderingImage ? "Creating image..." : "Download image (.png)", onSelect: downloadImage, disabled: isEmpty || renderingImage },
     ];
 
     return (
