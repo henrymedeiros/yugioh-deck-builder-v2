@@ -45,3 +45,30 @@ export async function loadDeckFromIds(deckIds) {
     const allIds = ZONES.flatMap((zone) => deckIds[zone] ?? []);
     return resolveDeck(deckIds, await fetchCardsByIds(allIds));
 }
+
+export const PAGE_SIZE = 48;
+const NO_CARDS_FOUND = "No card matching your query was found in the database.";
+
+/**
+ * Fetches one page of search results.
+ * `query` is a URLSearchParams string with the filters (fname, type, ...).
+ */
+export async function searchCards(query, offset = 0) {
+    const params = new URLSearchParams(query);
+    params.set("num", PAGE_SIZE);
+    params.set("offset", offset);
+    params.set("misc", "yes");
+    try {
+        const response = await axios.get(`${API_URL}?${params}`);
+        return {
+            cards: (response.data.data ?? []).map(toCard),
+            nextOffset: response.data.meta?.next_page_offset ?? null,
+            total: response.data.meta?.total_rows ?? null,
+        };
+    } catch (error) {
+        if (String(error.response?.data?.error ?? "").includes(NO_CARDS_FOUND)) {
+            return { cards: [], nextOffset: null, total: 0 };
+        }
+        throw error;
+    }
+}

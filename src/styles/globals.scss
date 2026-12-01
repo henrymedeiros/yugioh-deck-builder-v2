@@ -143,10 +143,10 @@ footer{
 }
 
 .cardItem{
-    object-fit: cover;
-    max-width: max-content;
     img{
         width: 100%;
+        // Card proportions, so the layout doesn't jump while images load.
+        aspect-ratio: 421 / 614;
     }
 }
 
