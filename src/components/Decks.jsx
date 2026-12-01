@@ -8,6 +8,7 @@ function Decks() {
             <DeckStatus />
             <DeckZone zone="main" />
             <DeckZone zone="extra" />
+            <DeckZone zone="side" />
         </div>
     );
 }

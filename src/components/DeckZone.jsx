@@ -4,7 +4,7 @@ import Card from "./Card.jsx";
 import DeckStats from "./DeckStats.jsx";
 import { useDecksContext, ZONE_NAMES } from "../contexts/DecksContext.jsx";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
-import { ZONE_LIMITS } from "../lib/deckRules.js";
+import { ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
 
 // Grid size per zone. The main deck grows from 10x4 (40 cards) to 12x5 (60).
 function gridFor(zone, count) {
@@ -13,7 +13,7 @@ function gridFor(zone, count) {
 }
 
 export default function DeckZone({ zone }) {
-    const { deck, removeCard } = useDecksContext();
+    const { deck, removeCard, moveCard } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
     const cards = deck[zone];
     const { columns, rows } = gridFor(zone, cards.length);
@@ -36,6 +36,11 @@ export default function DeckZone({ zone }) {
                 {cards.map((card, index) => (
                     <div
                         className="card"
+                        title="Click: remove · Right-click: move to/from Side Deck"
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            moveCard(zone, index, zone === "side" ? zoneFor(card) : "side");
+                        }}
                         onMouseOver={() => setSelectedCard(card)}
                         key={`${card.id}-${index}`}
                     >

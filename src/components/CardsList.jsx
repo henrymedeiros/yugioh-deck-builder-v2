@@ -49,7 +49,16 @@ export default function CardsList() {
         content = (
             <div className="grid grid-cols-4 gap-x-1 gap-y-2">
                 {cards.map((card) => (
-                    <div key={card.id} onClick={() => addCard(card)} onMouseOver={() => setSelectedCard(card)}>
+                    <div
+                        key={card.id}
+                        title="Click: add to deck · Right-click: add to Side Deck"
+                        onClick={() => addCard(card)}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            addCard(card, "side");
+                        }}
+                        onMouseOver={() => setSelectedCard(card)}
+                    >
                         <Card cardData={card} />
                     </div>
                 ))}
