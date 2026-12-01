@@ -72,3 +72,17 @@ export async function searchCards(query, offset = 0) {
         throw error;
     }
 }
+
+let archetypesRequest = null;
+
+/** Names of all archetypes (fetched once per session). */
+export function fetchArchetypes() {
+    archetypesRequest ??= axios
+        .get("https://db.ygoprodeck.com/api/v7/archetypes.php")
+        .then((response) => response.data.map((item) => item.archetype_name).filter((name) => !name.includes("|")))
+        .catch(() => {
+            archetypesRequest = null; // try again next time
+            return [];
+        });
+    return archetypesRequest;
+}
