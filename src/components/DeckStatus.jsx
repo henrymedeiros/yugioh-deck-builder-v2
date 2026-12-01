@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import { useDecksContext, ZONE_NAMES } from "../contexts/DecksContext.jsx";
 import { useFormat } from "../contexts/FormatContext.jsx";
 import { FORMATS } from "../lib/banlist.js";
 import { sortDeck } from "../lib/sort.js";
+import { usePreferences } from "../contexts/PreferencesContext.jsx";
+import { deckPrice, formatMoney, VENDORS } from "../lib/prices.js";
+import { ZONES } from "../lib/deckRules.js";
+import PricesModal from "./PricesModal.jsx";
 
 const LIMIT_NAMES = { 0: "Forbidden", 1: "Limited", 2: "Semi-Limited" };
 
@@ -66,6 +70,22 @@ function StatusText() {
     );
 }
 
+function PriceButton() {
+    const { deck } = useDecksContext();
+    const { vendor } = usePreferences();
+    const [open, setOpen] = useState(false);
+    const price = deckPrice(ZONES.flatMap((zone) => deck[zone]), vendor);
+    return (
+        <>
+            <button className="sort-button" onClick={() => setOpen(true)} title={`Deck price at ${VENDORS[vendor].label}`}>
+                {formatMoney(price.total, vendor)}
+                {price.missing > 0 && "*"}
+            </button>
+            <PricesModal open={open} onClose={() => setOpen(false)} />
+        </>
+    );
+}
+
 function SortButton() {
     const { deck, setDeck } = useDecksContext();
     return (
@@ -83,6 +103,7 @@ export default function DeckStatus() {
             <div role="status" className="min-w-0 flex-1">
                 <StatusText />
             </div>
+            <PriceButton />
             <SortButton />
         </div>
     );
