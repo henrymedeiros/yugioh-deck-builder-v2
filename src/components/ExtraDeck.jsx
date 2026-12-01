@@ -47,7 +47,7 @@ function ExtraDeck() {
                   decks.extraDeck.map((card, index) => (
                       <div
                           className="card"
-                          onClick={() => removeCard(index)}
+                          
                           onMouseOver={() => setSelectedCard(card)}
                           key={index}
                       >
