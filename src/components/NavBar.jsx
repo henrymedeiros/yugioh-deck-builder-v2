@@ -9,6 +9,7 @@ import { downloadFile } from "../utils/download";
 import Menu from "./ui/Menu.jsx";
 import MyDecksModal from "./MyDecksModal.jsx";
 import TestHandModal from "./TestHandModal.jsx";
+import ProbabilityModal from "./ProbabilityModal.jsx";
 
 const ids = (cards) => cards.map((card) => card.id);
 
@@ -20,7 +21,7 @@ function NavBar() {
     const { loadDeck, loading } = useLoadDeck();
     const library = useDeckLibrary();
     const [myDecksOpen, setMyDecksOpen] = useState(false);
-    // Which tool modal is open: "hand" or null.
+    // Which tool modal is open: "hand", "odds" or null.
     const [tool, setTool] = useState(null);
     const fileInputRef = useRef(null);
 
@@ -90,7 +91,10 @@ function NavBar() {
         },
     ];
 
-    const toolItems = [{ label: "Test hand", onSelect: () => setTool("hand") }];
+    const toolItems = [
+        { label: "Test hand", onSelect: () => setTool("hand") },
+        { label: "Probability calculator", onSelect: () => setTool("odds") },
+    ];
 
     return (
         <header id="appNavbar" className="flex w-full items-center justify-between gap-4 mx-auto">
@@ -130,6 +134,7 @@ function NavBar() {
             </nav>
 
             <TestHandModal open={tool === "hand"} onClose={() => setTool(null)} />
+            <ProbabilityModal open={tool === "odds"} onClose={() => setTool(null)} />
             <MyDecksModal
                 open={myDecksOpen}
                 onClose={() => setMyDecksOpen(false)}
