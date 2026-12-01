@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useReducer, useRef } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { deckReducer } from "../lib/deckReducer.js";
 import { checkAdd, checkMove, emptyDeck, zoneFor } from "../lib/deckRules.js";
@@ -25,6 +25,8 @@ function rejectionMessage(reason, card, zone) {
 export function DecksProvider({ children }) {
     const [deck, dispatch] = useReducer(deckReducer, undefined, emptyDeck);
     const { format } = useFormat();
+    // Name of the deck and id of its copy in the saved decks library (if any).
+    const [deckInfo, setDeckInfo] = useState({ name: "", savedId: null });
     // Latest deck for the checks below, so the callbacks can stay stable.
     const deckRef = useRef(deck);
     deckRef.current = deck;
@@ -56,8 +58,8 @@ export function DecksProvider({ children }) {
     const issues = useMemo(() => validateForFormat(deck, format), [deck, format]);
 
     const value = useMemo(
-        () => ({ deck, issues, addCard, moveCard, removeCard, setDeck, clearDeck }),
-        [deck, issues, addCard, moveCard, removeCard, setDeck, clearDeck]
+        () => ({ deck, issues, deckInfo, setDeckInfo, addCard, moveCard, removeCard, setDeck, clearDeck }),
+        [deck, issues, deckInfo, addCard, moveCard, removeCard, setDeck, clearDeck]
     );
     return <DecksContext.Provider value={value}>{children}</DecksContext.Provider>;
 }

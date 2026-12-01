@@ -31,7 +31,7 @@ $links-color: #eb4034;
     //font-family: 'ITC Stone';
 }
 
-input:focus, select:focus{
+input:focus:not(:focus-visible), select:focus:not(:focus-visible){
     outline: none;
 }
 
@@ -41,6 +41,8 @@ input:focus, select:focus{
         cursor: pointer;
     }
     font-size: 15px;
+    position: relative;
+    z-index: 10;
 }
 
 footer{
@@ -282,4 +284,131 @@ footer{
     &--forbidden{ background-color: #d62828; }
     &--limited{ background-color: #f77f00; }
     &--semi{ background-color: #e9c46a; color: #000; }
+}
+
+.deck-name{
+    flex: 1;
+    max-width: 360px;
+    min-width: 120px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-bottom-color: $border-color;
+    font-size: 16px;
+    &:hover, &:focus{
+        border-color: $border-color;
+    }
+    &::placeholder{
+        color: $text-color;
+        opacity: 0.5;
+    }
+}
+
+.danger-button{
+    border: 1px solid #d62828;
+    color: #ff6b6b;
+    padding: 4px 8px;
+    cursor: pointer;
+    &:hover{
+        background-color: #d62828;
+        color: #fff;
+    }
+}
+
+.menu{
+    position: relative;
+    .menu-list{
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 30;
+        min-width: 200px;
+        background-color: #111;
+        border: 1px solid $border-color;
+        padding: 4px 0;
+        button{
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 6px 12px;
+            cursor: pointer;
+            &:hover, &:focus{
+                background-color: #333;
+                outline: none;
+            }
+            &:disabled{
+                opacity: 0.5;
+                cursor: default;
+            }
+        }
+    }
+}
+
+.modal{
+    margin: auto;
+    max-width: min(720px, calc(100vw - 32px));
+    width: 100%;
+    max-height: calc(100vh - 64px);
+    background-color: #111;
+    color: $text-color;
+    border: 1px solid $border-color;
+    padding: 0;
+    &::backdrop{
+        background-color: rgba(0, 0, 0, 0.7);
+    }
+    .modal-body{
+        padding: 16px 20px 20px;
+    }
+    .modal-header{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        h2{
+            font-size: 18px;
+            font-weight: 700;
+        }
+    }
+    .modal-close{
+        cursor: pointer;
+        padding: 2px 8px;
+        &:hover{
+            background-color: #333;
+        }
+    }
+}
+
+.saved-decks{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    li{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 12px;
+        border: 1px solid #333;
+        &.is-current{
+            border-color: $border-color;
+        }
+    }
+    .saved-deck-info{
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        span{
+            font-size: 12px;
+            opacity: 0.7;
+        }
+    }
+    .saved-deck-actions{
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+}
+
+:focus-visible{
+    outline: 2px solid #4ea8de;
+    outline-offset: 2px;
 }

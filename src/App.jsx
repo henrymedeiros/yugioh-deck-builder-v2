@@ -10,11 +10,12 @@ import { ToastContainer } from "react-toastify";
 
 import { BrowserRouter as Router } from "react-router-dom";
 
-import { getYear } from "./utils/helpers.js";
 import Footer from "./components/Footer.jsx";
 import React from "react";
+import { useAutosave } from "./hooks/useDeckLibrary.js";
 
 function App() {
+    useAutosave();
     return (
         <Router>
             <div className="app">
