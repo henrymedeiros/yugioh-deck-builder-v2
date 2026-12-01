@@ -1,7 +1,9 @@
 import React, { createContext, useCallback, useContext, useMemo, useReducer, useRef } from "react";
 import { toast } from "react-toastify";
 import { deckReducer } from "../lib/deckReducer.js";
-import { checkAdd, checkMove, emptyDeck, validateDeck, zoneFor } from "../lib/deckRules.js";
+import { checkAdd, checkMove, emptyDeck, zoneFor } from "../lib/deckRules.js";
+import { validateForFormat } from "../lib/banlist.js";
+import { useFormat } from "./FormatContext.jsx";
 
 const DecksContext = createContext();
 
@@ -22,6 +24,7 @@ function rejectionMessage(reason, card, zone) {
 
 export function DecksProvider({ children }) {
     const [deck, dispatch] = useReducer(deckReducer, undefined, emptyDeck);
+    const { format } = useFormat();
     // Latest deck for the checks below, so the callbacks can stay stable.
     const deckRef = useRef(deck);
     deckRef.current = deck;
@@ -50,7 +53,7 @@ export function DecksProvider({ children }) {
     const setDeck = useCallback((newDeck) => dispatch({ type: "set", deck: newDeck }), []);
     const clearDeck = useCallback(() => dispatch({ type: "clear" }), []);
 
-    const issues = useMemo(() => validateDeck(deck), [deck]);
+    const issues = useMemo(() => validateForFormat(deck, format), [deck, format]);
 
     const value = useMemo(
         () => ({ deck, issues, addCard, moveCard, removeCard, setDeck, clearDeck }),

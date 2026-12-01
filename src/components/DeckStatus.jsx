@@ -1,44 +1,76 @@
 import React from "react";
 import { useDecksContext, ZONE_NAMES } from "../contexts/DecksContext.jsx";
+import { useFormat } from "../contexts/FormatContext.jsx";
+import { FORMATS } from "../lib/banlist.js";
 
-export function issueMessage(issue) {
+const LIMIT_NAMES = { 0: "Forbidden", 1: "Limited", 2: "Semi-Limited" };
+
+export function issueMessage(issue, formatLabel) {
     switch (issue.type) {
         case "main-too-small":
             return `Main Deck needs at least ${issue.min} cards (has ${issue.count}).`;
         case "zone-too-big":
             return `${ZONE_NAMES[issue.zone]} has ${issue.count} cards (max ${issue.max}).`;
         case "too-many-copies":
+            if (issue.limit === 0) return `${issue.name} is Forbidden in ${formatLabel}.`;
+            if (issue.limit < 3) {
+                return `${issue.name} is ${LIMIT_NAMES[issue.limit]} in ${formatLabel}: ${issue.count} copies (max ${issue.limit}).`;
+            }
             return `${issue.name}: ${issue.count} copies (max ${issue.limit}).`;
+        case "not-in-format":
+            return `${issue.name} is not legal in ${formatLabel}.`;
         default:
             return "Unknown problem.";
     }
 }
 
-/** One line telling if the deck is legal, with the list of problems on demand. */
-export default function DeckStatus() {
+function FormatSelect() {
+    const { format, setFormat } = useFormat();
+    return (
+        <label className="format-select">
+            Format:{" "}
+            <select value={format} onChange={(e) => setFormat(e.target.value)}>
+                {Object.entries(FORMATS).map(([key, { label }]) => (
+                    <option key={key} value={key}>
+                        {label}
+                    </option>
+                ))}
+            </select>
+        </label>
+    );
+}
+
+function StatusText() {
     const { deck, issues } = useDecksContext();
+    const { format } = useFormat();
+    const formatLabel = FORMATS[format].label;
     const isEmpty = deck.main.length + deck.extra.length + deck.side.length === 0;
 
-    if (isEmpty) {
-        return <div className="deck-status text-white/60">Empty deck</div>;
-    }
+    if (isEmpty) return <span className="text-white/60">Empty deck</span>;
     if (issues.length === 0) {
-        return (
-            <div className="deck-status text-emerald-400" role="status">
-                ✔ Legal deck
-            </div>
-        );
+        return <span className="text-emerald-400">✔ Legal in {formatLabel}</span>;
     }
     return (
-        <details className="deck-status deck-status--issues" role="status">
+        <details className="deck-issues">
             <summary className="text-amber-400 cursor-pointer">
-                ⚠ {issues.length} {issues.length === 1 ? "problem" : "problems"}: {issueMessage(issues[0])}
+                ⚠ {issues.length} {issues.length === 1 ? "problem" : "problems"}
+                <span className="first-issue">: {issueMessage(issues[0], formatLabel)}</span>
             </summary>
             <ul>
                 {issues.map((issue, i) => (
-                    <li key={i}>{issueMessage(issue)}</li>
+                    <li key={i}>{issueMessage(issue, formatLabel)}</li>
                 ))}
             </ul>
         </details>
+    );
+}
+
+/** Format picker and a line telling if the deck is legal in it. */
+export default function DeckStatus() {
+    return (
+        <div className="deck-status" role="status">
+            <FormatSelect />
+            <StatusText />
+        </div>
     );
 }
