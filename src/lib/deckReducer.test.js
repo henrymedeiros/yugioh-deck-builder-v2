@@ -9,6 +9,12 @@ describe("deckReducer", () => {
         expect(deckReducer(emptyDeck(), { type: "add", card, zone: "main" }).main).toEqual([card]);
     });
 
+    it("adds a card at a position", () => {
+        const [a, b, c] = [makeCard(), makeCard(), makeCard()];
+        const deck = { ...emptyDeck(), main: [a, b] };
+        expect(deckReducer(deck, { type: "add", card: c, zone: "main", toIndex: 1 }).main).toEqual([a, c, b]);
+    });
+
     it("ignores an add that breaks the rules", () => {
         const card = makeCard();
         const deck = { ...emptyDeck(), main: copies(card, 3) };

@@ -8,14 +8,14 @@ const BADGES = {
     "Semi-Limited": { label: "2", className: "ban-badge--semi" },
 };
 
-const CardItem = ({ cardData, index, onClick = () => {}, onLoad }) => {
+const CardItem = ({ cardData }) => {
     const { format } = useFormat();
     const status = banStatus(cardData, format);
     const badge = BADGES[status];
 
     return (
-        <div className="cardItem" onClick={() => onClick(index)}>
-            <img src={cardData.imgUrl} alt={cardData.name} onLoad={onLoad} loading="lazy" />
+        <div className="cardItem">
+            <img src={cardData.imgUrl} alt="" loading="lazy" draggable={false} />
             {badge && (
                 <span className={`ban-badge ${badge.className}`} title={status} aria-label={status}>
                     {badge.label}

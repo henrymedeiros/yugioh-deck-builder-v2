@@ -36,6 +36,13 @@ function App() {
                     </SearchProvider>
                 </div>
                 <Footer></Footer>
+                <p id="search-card-help" className="sr-only">
+                    Enter adds the card to the deck, S adds it to the Side Deck. Arrow keys move between cards.
+                </p>
+                <p id="deck-card-help" className="sr-only">
+                    Enter or Delete removes the card, S moves it to or from the Side Deck, Alt plus Left or Right
+                    arrow changes its position. Arrow keys move between cards.
+                </p>
             </div>
         </Router>
     );

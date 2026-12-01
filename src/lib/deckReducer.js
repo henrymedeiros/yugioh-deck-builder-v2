@@ -16,7 +16,7 @@ export function deckReducer(deck, action) {
     switch (action.type) {
         case "add": {
             if (!checkAdd(deck, action.card, action.zone, action.limit).ok) return deck;
-            return { ...deck, [action.zone]: [...deck[action.zone], action.card] };
+            return { ...deck, [action.zone]: insertAt(deck[action.zone], action.toIndex, action.card) };
         }
         case "remove": {
             return { ...deck, [action.zone]: without(deck[action.zone], action.index) };

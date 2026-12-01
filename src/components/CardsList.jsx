@@ -4,6 +4,10 @@ import Card from "./Card.jsx";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
 import { useSearchContext } from "../contexts/SearchContext.jsx";
 import { useDecksContext } from "../contexts/DecksContext.jsx";
+import { useRovingFocus } from "../hooks/useRovingFocus.js";
+import { endDrag, startDrag } from "../utils/dragState.js";
+import { cardLabel } from "../utils/cardLabel.js";
+import { useFormat } from "../contexts/FormatContext.jsx";
 
 function Centered({ children }) {
     return <div className="h-full flex flex-col items-center justify-center text-center">{children}</div>;
@@ -13,7 +17,9 @@ export default function CardsList() {
     const { addCard } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
     const { cards, status, nextOffset, loadMore } = useSearchContext();
+    const { format } = useFormat();
     const triggerRef = useRef(null);
+    const roving = useRovingFocus(cards.length, 4);
     const loadMoreRef = useRef(loadMore);
     loadMoreRef.current = loadMore;
 
@@ -47,17 +53,39 @@ export default function CardsList() {
         content = <Centered>No card matching your query was found.</Centered>;
     } else {
         content = (
-            <div className="grid grid-cols-4 gap-x-1 gap-y-2">
-                {cards.map((card) => (
+            <div className="grid grid-cols-4 gap-x-1 gap-y-2" role="list" aria-label="Search results">
+                {cards.map((card, index) => (
                     <div
                         key={card.id}
-                        title="Click: add to deck · Right-click: add to Side Deck"
+                        role="listitem"
+                        className="search-card"
+                        aria-label={cardLabel(card, format)}
+                        aria-describedby="search-card-help"
+                        title="Click: add to deck · Right-click: add to Side Deck · Drag to a deck"
+                        draggable
+                        {...roving.itemProps(index, () => setSelectedCard(card))}
+                        onKeyDown={(e) => {
+                            if (roving.handleArrowKeys(e, index)) return;
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                addCard(card);
+                            } else if (e.key.toLowerCase() === "s") {
+                                e.preventDefault();
+                                addCard(card, "side");
+                            }
+                        }}
                         onClick={() => addCard(card)}
                         onContextMenu={(e) => {
                             e.preventDefault();
                             addCard(card, "side");
                         }}
                         onMouseOver={() => setSelectedCard(card)}
+                        onDragStart={(e) => {
+                            startDrag({ source: "search", card });
+                            e.dataTransfer.effectAllowed = "copy";
+                            e.dataTransfer.setData("text/plain", card.name);
+                        }}
+                        onDragEnd={endDrag}
                     >
                         <Card cardData={card} />
                     </div>

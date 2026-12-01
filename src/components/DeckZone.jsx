@@ -1,10 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import AreaTitle from "./AreaTitle.jsx";
 import Card from "./Card.jsx";
 import DeckStats from "./DeckStats.jsx";
 import { useDecksContext, ZONE_NAMES } from "../contexts/DecksContext.jsx";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
-import { ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
+import { useRovingFocus } from "../hooks/useRovingFocus.js";
+import { checkAdd, checkMove, ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
+import { endDrag, getDrag, startDrag } from "../utils/dragState.js";
+import { cardLabel } from "../utils/cardLabel.js";
+import { useFormat } from "../contexts/FormatContext.jsx";
 
 // Grid size per zone. The main deck grows from 10x4 (40 cards) to 12x5 (60).
 function gridFor(zone, count) {
@@ -12,22 +16,92 @@ function gridFor(zone, count) {
     return count > 40 ? { columns: 12, rows: 5 } : { columns: 10, rows: 4 };
 }
 
+/** Where a card moved with S / right-click goes: to the side deck and back. */
+const swapZone = (zone, card) => (zone === "side" ? zoneFor(card) : "side");
+
 export default function DeckZone({ zone }) {
-    const { deck, removeCard, moveCard } = useDecksContext();
+    const { deck, addCard, removeCard, moveCard } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
+    const { format } = useFormat();
     const cards = deck[zone];
     const { columns, rows } = gridFor(zone, cards.length);
+    const roving = useRovingFocus(cards.length, columns);
+    // Drop feedback: null, or { valid, index } where index is the card the drop goes before.
+    const [drop, setDrop] = useState(null);
+
+    function canDrop(drag) {
+        if (drag.source === "search") return checkAdd(deck, drag.card, zone).ok;
+        return checkMove(deck, drag.zone, drag.index, zone).ok;
+    }
+
+    function onDragOver(e) {
+        const drag = getDrag();
+        if (!drag) return;
+        e.preventDefault(); // always accept, so an invalid drop can explain why
+        const target = e.target.closest("[data-index]");
+        const index = target ? Number(target.dataset.index) : null;
+        e.dataTransfer.dropEffect = drag.source === "search" ? "copy" : "move";
+        const valid = canDrop(drag);
+        if (drop?.valid !== valid || drop?.index !== index) setDrop({ valid, index });
+    }
+
+    function onDrop(e) {
+        e.preventDefault();
+        const drag = getDrag();
+        const index = drop?.index ?? null;
+        setDrop(null);
+        endDrag();
+        if (!drag) return;
+        if (drag.source === "search") {
+            addCard(drag.card, zone, index ?? undefined);
+            return;
+        }
+        let toIndex = index ?? (drag.zone === zone ? cards.length - 1 : cards.length);
+        // Dropping before a later card of the same zone: removing the card shifts it.
+        if (drag.zone === zone && index != null && drag.index < index) toIndex = index - 1;
+        moveCard(drag.zone, drag.index, zone, toIndex);
+    }
+
+    function onKeyDown(e, index, card) {
+        if (roving.handleArrowKeys(e, index)) return;
+        const key = e.key.toLowerCase();
+        if (["enter", " ", "delete", "backspace"].includes(key)) {
+            e.preventDefault();
+            roving.focusAfterRender(index);
+            removeCard(zone, index);
+        } else if (key === "s") {
+            e.preventDefault();
+            roving.focusAfterRender(index);
+            moveCard(zone, index, swapZone(zone, card));
+        } else if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+            e.preventDefault();
+            const to = index + (e.key === "ArrowLeft" ? -1 : 1);
+            if (to < 0 || to >= cards.length) return;
+            roving.focusAfterRender(to);
+            moveCard(zone, index, zone, to);
+        }
+    }
+
+    const dropClass = drop ? (drop.valid ? "drop-ok" : "drop-invalid") : "";
 
     return (
-        <section id={`${zone}-deck`} className="area deck-zone" aria-label={ZONE_NAMES[zone]}>
-            <AreaTitle
-                title={ZONE_NAMES[zone]}
-                areaCardCount={`${cards.length}/${ZONE_LIMITS[zone].max}`}
-            >
+        <section
+            id={`${zone}-deck`}
+            className={`area deck-zone ${dropClass}`}
+            aria-label={ZONE_NAMES[zone]}
+            onDragOver={onDragOver}
+            onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setDrop(null);
+            }}
+            onDrop={onDrop}
+        >
+            <AreaTitle title={ZONE_NAMES[zone]} areaCardCount={`${cards.length}/${ZONE_LIMITS[zone].max}`}>
                 <DeckStats deck={cards} />
             </AreaTitle>
             <div
                 className="deck-grid"
+                role="list"
+                aria-describedby="deck-card-help"
                 style={{
                     gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                     gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
@@ -35,16 +109,30 @@ export default function DeckZone({ zone }) {
             >
                 {cards.map((card, index) => (
                     <div
-                        className="card"
-                        title="Click: remove · Right-click: move to/from Side Deck"
+                        key={`${card.id}-${index}`}
+                        role="listitem"
+                        className={`card ${drop?.index === index ? "drop-before" : ""}`}
+                        data-index={index}
+                        draggable
+                        aria-label={`${cardLabel(card, format)}, ${index + 1} of ${cards.length}`}
+                        aria-describedby="deck-card-help"
+                        title="Click: remove · Right-click: move to/from Side Deck · Drag to move"
+                        {...roving.itemProps(index, () => setSelectedCard(card))}
+                        onKeyDown={(e) => onKeyDown(e, index, card)}
+                        onClick={() => removeCard(zone, index)}
                         onContextMenu={(e) => {
                             e.preventDefault();
-                            moveCard(zone, index, zone === "side" ? zoneFor(card) : "side");
+                            moveCard(zone, index, swapZone(zone, card));
                         }}
                         onMouseOver={() => setSelectedCard(card)}
-                        key={`${card.id}-${index}`}
+                        onDragStart={(e) => {
+                            startDrag({ source: "deck", zone, index, card });
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", card.name);
+                        }}
+                        onDragEnd={endDrag}
                     >
-                        <Card cardData={card} index={index} onClick={() => removeCard(zone, index)} />
+                        <Card cardData={card} />
                     </div>
                 ))}
             </div>

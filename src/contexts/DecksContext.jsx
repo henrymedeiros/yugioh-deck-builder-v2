@@ -4,6 +4,7 @@ import { deckReducer } from "../lib/deckReducer.js";
 import { checkAdd, checkMove, emptyDeck, zoneFor } from "../lib/deckRules.js";
 import { validateForFormat } from "../lib/banlist.js";
 import { useFormat } from "./FormatContext.jsx";
+import { announce } from "../utils/announce.js";
 
 const DecksContext = createContext();
 
@@ -31,13 +32,14 @@ export function DecksProvider({ children }) {
     const deckRef = useRef(deck);
     deckRef.current = deck;
 
-    const addCard = useCallback((card, zone = zoneFor(card)) => {
+    const addCard = useCallback((card, zone = zoneFor(card), toIndex) => {
         const result = checkAdd(deckRef.current, card, zone);
         if (!result.ok) {
             toast(rejectionMessage(result.reason, card, zone));
             return false;
         }
-        dispatch({ type: "add", card, zone });
+        dispatch({ type: "add", card, zone, toIndex });
+        announce(`${card.name} added to ${ZONE_NAMES[zone]}.`);
         return true;
     }, []);
 
@@ -47,11 +49,19 @@ export function DecksProvider({ children }) {
             toast(rejectionMessage(result.reason, deckRef.current[from][index], to));
             return false;
         }
+        const card = deckRef.current[from][index];
         dispatch({ type: "move", from, index, to, toIndex });
+        if (from === to) announce(`${card.name} moved to position ${(toIndex ?? deckRef.current[to].length - 1) + 1}.`);
+        else announce(`${card.name} moved to ${ZONE_NAMES[to]}.`);
         return true;
     }, []);
 
-    const removeCard = useCallback((zone, index) => dispatch({ type: "remove", zone, index }), []);
+    const removeCard = useCallback((zone, index) => {
+        const card = deckRef.current[zone][index];
+        if (!card) return;
+        dispatch({ type: "remove", zone, index });
+        announce(`${card.name} removed from ${ZONE_NAMES[zone]}.`);
+    }, []);
     const setDeck = useCallback((newDeck) => dispatch({ type: "set", deck: newDeck }), []);
     const clearDeck = useCallback(() => dispatch({ type: "clear" }), []);
 
