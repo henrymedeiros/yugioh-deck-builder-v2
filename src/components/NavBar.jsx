@@ -93,7 +93,7 @@ function NavBar() {
             .then((text) => {
                 setFileContent(text);
             })
-            .catch((err) => setError(err.message));
+            .catch(() => toast.error("Failed to load the demo deck."));
     };
 
     const loadDeck = () => {
