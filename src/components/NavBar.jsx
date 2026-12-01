@@ -4,14 +4,18 @@ import { useDecksContext } from "../contexts/DecksContext";
 import { useDeckLibrary } from "../hooks/useDeckLibrary";
 import { useLoadDeck } from "../hooks/useLoadDeck";
 import { DECKS_CLEARED } from "../lib/constants";
-import { parseYdk, toYdk } from "../lib/ydk";
+import { toYdk } from "../lib/ydk";
+import { encodeYdke, parseDeckText, readShareHash, shareUrl, toTextList } from "../lib/share";
+import { copyText } from "../utils/clipboard";
 import { downloadFile } from "../utils/download";
 import Menu from "./ui/Menu.jsx";
 import MyDecksModal from "./MyDecksModal.jsx";
 import TestHandModal from "./TestHandModal.jsx";
 import ProbabilityModal from "./ProbabilityModal.jsx";
+import ImportTextModal from "./ImportTextModal.jsx";
 
 const ids = (cards) => cards.map((card) => card.id);
+const deckIds = (deck) => ({ main: ids(deck.main), extra: ids(deck.extra), side: ids(deck.side) });
 
 /** File name safe version of the deck name. */
 const fileName = (name) => (name.trim() || "deck").replace(/[\\/:*?"<>|]+/g, "_");
@@ -21,7 +25,7 @@ function NavBar() {
     const { loadDeck, loading } = useLoadDeck();
     const library = useDeckLibrary();
     const [myDecksOpen, setMyDecksOpen] = useState(false);
-    // Which tool modal is open: "hand", "odds" or null.
+    // Which tool modal is open: "hand", "odds", "import" or null.
     const [tool, setTool] = useState(null);
     const fileInputRef = useRef(null);
 
@@ -39,16 +43,44 @@ function NavBar() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, []);
 
-    function loadYdkText(text, name) {
-        const deckIds = parseYdk(text);
-        if (!deckIds) {
-            toast.error("Invalid .ydk file format.");
-            return;
+    /** Loads a deck pasted or read as ydke:// or .ydk text. Returns false if the text isn't a deck. */
+    function loadDeckText(text, name) {
+        const parsed = parseDeckText(text);
+        if (!parsed) return false;
+        if (library.confirmDiscard()) {
+            setDeckInfo({ name, savedId: null });
+            loadDeck(parsed);
         }
-        if (!library.confirmDiscard()) return;
-        setDeckInfo({ name, savedId: null });
-        loadDeck(deckIds);
+        return true;
     }
+
+    function loadYdkText(text, name) {
+        if (!loadDeckText(text, name)) toast.error("Invalid .ydk file format.");
+    }
+
+    // A share link opened in a tab where the app is already running.
+    const latestRef = useRef(null);
+    latestRef.current = { loadDeck, library, setDeckInfo };
+    useEffect(() => {
+        const onHashChange = () => {
+            const shared = readShareHash(window.location.hash);
+            if (!shared) return;
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            const { loadDeck, library, setDeckInfo } = latestRef.current;
+            if (!library.confirmDiscard()) return;
+            setDeckInfo({ name: shared.name, savedId: null });
+            loadDeck(shared.ids);
+        };
+        window.addEventListener("hashchange", onHashChange);
+        return () => window.removeEventListener("hashchange", onHashChange);
+    }, []);
+
+    async function copy(text, what) {
+        if (await copyText(text)) toast.success(`${what} copied.`);
+        else toast.error("Could not copy to the clipboard.");
+    }
+
+    const isEmpty = deck.main.length + deck.extra.length + deck.side.length === 0;
 
     function handleFileChange(event) {
         const file = event.target.files[0];
@@ -74,12 +106,13 @@ function NavBar() {
     }
 
     function exportYdk() {
-        const ydk = toYdk({ main: ids(deck.main), extra: ids(deck.extra), side: ids(deck.side) });
+        const ydk = toYdk(deckIds(deck));
         downloadFile(`${fileName(deckInfo.name)}.ydk`, ydk);
     }
 
     const fileItems = [
         { label: "Import .ydk file", onSelect: openFilePicker, disabled: loading },
+        { label: "Import from text (ydke://)", onSelect: () => setTool("import"), disabled: loading },
         { label: "Export .ydk file", onSelect: exportYdk },
         { label: "Load demo deck", onSelect: loadDemoDeck, disabled: loading },
         {
@@ -94,6 +127,12 @@ function NavBar() {
     const toolItems = [
         { label: "Test hand", onSelect: () => setTool("hand") },
         { label: "Probability calculator", onSelect: () => setTool("odds") },
+    ];
+
+    const shareItems = [
+        { label: "Copy share link", onSelect: () => copy(shareUrl(deckIds(deck), deckInfo.name), "Share link"), disabled: isEmpty },
+        { label: "Copy ydke:// (EDOPro, Omega)", onSelect: () => copy(encodeYdke(deckIds(deck)), "ydke:// link"), disabled: isEmpty },
+        { label: "Copy card list (text)", onSelect: () => copy(toTextList(deck, deckInfo.name), "Card list"), disabled: isEmpty },
     ];
 
     return (
@@ -128,6 +167,7 @@ function NavBar() {
                 <button className="nav-button" onClick={library.startNew}>
                     New
                 </button>
+                <Menu label="Share" items={shareItems} />
                 <Menu label="Tools" items={toolItems} />
                 <Menu label="File" items={fileItems} />
                 <input type="file" ref={fileInputRef} onChange={handleFileChange} hidden accept=".ydk" />
@@ -135,6 +175,11 @@ function NavBar() {
 
             <TestHandModal open={tool === "hand"} onClose={() => setTool(null)} />
             <ProbabilityModal open={tool === "odds"} onClose={() => setTool(null)} />
+            <ImportTextModal
+                open={tool === "import"}
+                onClose={() => setTool(null)}
+                onImport={(text) => loadDeckText(text, "Imported deck")}
+            />
             <MyDecksModal
                 open={myDecksOpen}
                 onClose={() => setMyDecksOpen(false)}

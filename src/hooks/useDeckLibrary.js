@@ -5,10 +5,12 @@ import { useFormat } from "../contexts/FormatContext.jsx";
 import { DEFAULT_FORMAT, FORMATS } from "../lib/banlist.js";
 import { ZONES } from "../lib/deckRules.js";
 import { deckStore } from "../lib/storage.js";
+import { readShareHash } from "../lib/share.js";
 import { useLoadDeck } from "./useLoadDeck.js";
 
 const hasMissing = (missing) => ZONES.some((zone) => missing[zone].length > 0);
 const validFormat = (format) => (format in FORMATS ? format : DEFAULT_FORMAT);
+const sameIds = (a, b) => ZONES.every((zone) => (a[zone] ?? []).join(",") === (b[zone] ?? []).join(","));
 const idsOf = (deck) => ZONES.map((zone) => deck[zone].map((card) => card.id).join(",")).join("|");
 
 /** Saved decks: save, open, delete, start a new deck. */
@@ -79,6 +81,16 @@ export function useAutosave() {
         if (started.current) return;
         started.current = true;
         const current = deckStore.loadCurrent();
+
+        const shared = readShareHash(window.location.hash);
+        if (shared) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            keepUnsavedWork(current);
+            setDeckInfo({ name: shared.name, savedId: null });
+            loadDeck(shared.ids).finally(() => (restored.current = true));
+            return;
+        }
+
         if (!current) {
             restored.current = true;
             return;
@@ -99,4 +111,19 @@ export function useAutosave() {
         const timeout = setTimeout(() => deckStore.saveCurrent({ ...deckInfo, format, deck }), 300);
         return () => clearTimeout(timeout);
     }, [deck, deckInfo, format]);
+}
+
+/**
+ * Before a share link replaces the deck being edited, saves that deck to
+ * My Decks if it has cards that aren't saved there.
+ */
+function keepUnsavedWork(current) {
+    if (!current || hasMissing(current.missing)) return;
+    const total = ZONES.reduce((sum, zone) => sum + current.ids[zone].length, 0);
+    if (total === 0) return;
+    const saved = current.savedId && deckStore.getDeck(current.savedId);
+    if (saved && sameIds(saved.ids, current.ids)) return;
+    const name = `${current.name?.trim() || "Untitled deck"} (autosaved)`;
+    deckStore.saveDeck({ name, format: validFormat(current.format), deck: current.deck });
+    toast.info(`Your previous deck was saved to My Decks as "${name}".`);
 }
