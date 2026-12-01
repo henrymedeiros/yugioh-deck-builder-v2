@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { DECKS_CLEARED } from "../lib/constants";
+import { parseYdk, toYdk } from "../lib/ydk";
 
 function NavBar() {
     const { decks, setDecks } = useDecksContext();
@@ -29,35 +30,14 @@ function NavBar() {
 
     // Parse .ydk file content
     const parseYdkFile = (fileContent) => {
-        let mainDeck = [];
-        let extraDeck = [];
-
-        if (!fileContent.includes("#main") || !fileContent.includes("#extra")) {
+        const parsed = parseYdk(fileContent);
+        if (!parsed) {
             toast.error("Invalid .ydk file format.");
-            return { mainDeck, extraDeck };
+            return { parsedMainDeck: [], parsedExtraDeck: [] };
         }
-
-        const lines = fileContent.split("\n").map((line) => line.trim());
-        console.log(lines);
-
-        lines.forEach((line) => {
-            if (line[0] === "#" && line !== "#main" && line !== "#extra") {
-                console.log("skip comment line", line);
-            }
-        });
-
-        lines.find((line, index) => {
-            if (line === "#main") {
-                mainDeck = lines.slice(index + 1, lines.indexOf("#extra"));
-            }
-            if (line === "#extra") {
-                extraDeck = lines.slice(index + 1, lines.indexOf("!side"));
-            }
-        });
-        console.log(mainDeck, extraDeck);
         return {
-            parsedMainDeck: mainDeck,
-            parsedExtraDeck: extraDeck,
+            parsedMainDeck: parsed.main,
+            parsedExtraDeck: parsed.extra,
         };
     };
 
@@ -122,18 +102,10 @@ function NavBar() {
     };
 
     function saveDeck() {
-        let mainDeckString = "#main\n";
-        let extraDeckString = "#extra\n";
-        decks.mainDeck.forEach((card) => {
-            mainDeckString = mainDeckString.concat(`${card.id}\n`);
+        const ydkFileContent = toYdk({
+            main: decks.mainDeck.map((card) => card.id),
+            extra: decks.extraDeck.map((card) => card.id),
         });
-        decks.extraDeck.forEach((card) => {
-            extraDeckString = extraDeckString.concat(`${card.id}\n`);
-        });
-
-        const ydkFileContent = mainDeckString + extraDeckString + "!side";
-
-        console.log(ydkFileContent);
 
         const blob = new Blob([ydkFileContent], { type: "text/plain" });
 
