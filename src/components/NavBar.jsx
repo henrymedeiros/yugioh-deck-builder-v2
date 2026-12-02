@@ -4,7 +4,7 @@ import { useDecksContext } from "../contexts/DecksContext";
 import { useDeckLibrary } from "../hooks/useDeckLibrary";
 import { useLoadDeck } from "../hooks/useLoadDeck";
 import { toYdk } from "../lib/ydk";
-import { encodeYdke, parseDeckText, readShareHash, shareUrl, toTextList } from "../lib/share";
+import { parseDeckText, readShareHash, shareUrl, toTextList } from "../lib/share";
 import { copyText } from "../utils/clipboard";
 import { renderDeckImage } from "../lib/deckImage";
 import { FORMATS } from "../lib/banlist";
@@ -156,7 +156,6 @@ function NavBar() {
 
     const shareItems = [
         { label: t("share.link"), onSelect: () => copy(shareUrl(deckIds(deck), deckInfo.name), "link"), disabled: isEmpty },
-        { label: t("share.ydke"), onSelect: () => copy(encodeYdke(deckIds(deck)), "ydke"), disabled: isEmpty },
         { label: t("share.text"), onSelect: () => copy(toTextList(deck, deckInfo.name), "text"), disabled: isEmpty },
         {
             label: renderingImage ? t("share.imageBusy") : t("share.image"),

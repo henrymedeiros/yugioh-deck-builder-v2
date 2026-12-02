@@ -39,7 +39,6 @@ export const messages = {
         "file.importedName": "Imported deck",
 
         "share.link": "Copy share link",
-        "share.ydke": "Copy ydke:// (EDOPro, Omega)",
         "share.text": "Copy card list (text)",
         "share.image": "Download image (.png)",
         "share.imageBusy": "Creating image...",
@@ -47,7 +46,6 @@ export const messages = {
         "share.copied": "{what} copied.",
         "share.copyFailed": "Could not copy to the clipboard.",
         "share.what.link": "Share link",
-        "share.what.ydke": "ydke:// link",
         "share.what.text": "Card list",
         "share.imageCounts": "{main} main · {extra} extra · {side} side",
         "share.imageCredit": "Card data and images: YGOPRODeck",
@@ -224,7 +222,6 @@ export const messages = {
         "file.importedName": "Deck importado",
 
         "share.link": "Copiar link de compartilhamento",
-        "share.ydke": "Copiar ydke:// (EDOPro, Omega)",
         "share.text": "Copiar lista de cartas (texto)",
         "share.image": "Baixar imagem (.png)",
         "share.imageBusy": "Criando imagem...",
@@ -232,7 +229,6 @@ export const messages = {
         "share.copied": "{what} copiado.",
         "share.copyFailed": "Não foi possível copiar para a área de transferência.",
         "share.what.link": "Link",
-        "share.what.ydke": "Link ydke://",
         "share.what.text": "Lista de cartas",
         "share.imageCounts": "{main} principal · {extra} adicional · {side} side",
         "share.imageCredit": "Dados e imagens das cartas: YGOPRODeck",
