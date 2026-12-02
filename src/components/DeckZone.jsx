@@ -10,10 +10,12 @@ import { checkAdd, checkMove, ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
 import { endDrag, getDrag, startDrag } from "../utils/dragState.js";
 import { cardLabel } from "../utils/cardLabel.js";
 import { useFormat } from "../contexts/FormatContext.jsx";
-import { useElementSize } from "../hooks/useElementSize.js";
-import { fitCards } from "../lib/cardLayout.js";
 
-const CARD_GAP = 4;
+// Card image proportions (width / height).
+const CARD_W = 421;
+const CARD_H = 614;
+// Cards in a row of the Extra/Side area before they start to overlap.
+const ROW_FIT = 10;
 
 // Grid size per zone. The main deck grows from 10x4 (40 cards) to 12x5 (60).
 function gridFor(zone, count) {
@@ -21,10 +23,27 @@ function gridFor(zone, count) {
     return count > 40 ? { columns: 12, rows: 5 } : { columns: 10, rows: 4 };
 }
 
+/**
+ * Cards fill the width with no gaps. The main deck is a grid; Extra and Side are
+ * one row of main-sized cards that overlap once more than ROW_FIT are in it.
+ * The aspect ratio keeps the area's height even while it's empty.
+ */
+function gridStyle(singleRow, columns, rows, count) {
+    if (!singleRow) {
+        return {
+            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+            aspectRatio: `${columns * CARD_W} / ${rows * CARD_H}`,
+        };
+    }
+    const overlap = count > ROW_FIT ? `calc((100% - 100% / ${ROW_FIT}) / ${count - 1} - 100% / ${ROW_FIT})` : "0px";
+    return { "--row-card-w": `${100 / ROW_FIT}%`, "--overlap": overlap, aspectRatio: `${ROW_FIT * CARD_W} / ${CARD_H}` };
+}
+
 /** Where a card moved with S / right-click goes: to the side deck and back. */
 const swapZone = (zone, card) => (zone === "side" ? zoneFor(card) : "side");
 
-export default function DeckZone({ zone }) {
+/** `header` replaces the zone's title bar (used by the Extra/Side tabs). */
+export default function DeckZone({ zone, header }) {
     const { deck, addCard, removeCard, moveCard } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
     const { format } = useFormat();
@@ -33,8 +52,6 @@ export default function DeckZone({ zone }) {
     const cards = deck[zone];
     const { columns, rows } = gridFor(zone, cards.length);
     const roving = useRovingFocus(cards.length, columns);
-    const [gridRef, gridSize] = useElementSize();
-    const fit = fitCards({ ...gridSize, columns, rows, count: cards.length, gap: CARD_GAP });
     const singleRow = rows === 1;
     // Drop feedback: null, or { valid, index } where index is the card the drop goes before.
     const [drop, setDrop] = useState(null);
@@ -105,24 +122,16 @@ export default function DeckZone({ zone }) {
             }}
             onDrop={onDrop}
         >
-            <AreaTitle title={zoneName} areaCardCount={`${cards.length}/${ZONE_LIMITS[zone].max}`}>
-                <DeckStats deck={cards} />
-            </AreaTitle>
+            {header ?? (
+                <AreaTitle title={zoneName} areaCardCount={`${cards.length}/${ZONE_LIMITS[zone].max}`}>
+                    <DeckStats deck={cards} />
+                </AreaTitle>
+            )}
             <div
-                ref={gridRef}
                 className={`deck-grid ${singleRow ? "deck-grid--row" : ""}`}
                 role="list"
                 aria-describedby="deck-card-help"
-                style={
-                    fit && {
-                        "--card-w": `${fit.cardWidth}px`,
-                        "--card-h": `${fit.cardHeight}px`,
-                        "--card-step": `${fit.step}px`,
-                        "--card-gap": `${CARD_GAP}px`,
-                        "--columns": columns,
-                        "--rows": rows,
-                    }
-                }
+                style={gridStyle(singleRow, columns, rows, cards.length)}
             >
                 {cards.map((card, index) => (
                     <div
