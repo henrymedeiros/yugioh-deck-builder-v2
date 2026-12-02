@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { DEFAULT_VENDOR, VENDORS } from "../lib/prices.js";
 import { LANGUAGES } from "../i18n/messages.js";
-import { detectLanguage } from "../i18n/i18n.js";
 
 const PreferencesContext = createContext();
 const KEY = "ydb:prefs";
@@ -20,7 +19,7 @@ export function PreferencesProvider({ children }) {
         const saved = readPrefs();
         return {
             vendor: saved.vendor in VENDORS ? saved.vendor : DEFAULT_VENDOR,
-            lang: saved.lang in LANGUAGES ? saved.lang : detectLanguage(),
+            lang: saved.lang in LANGUAGES ? saved.lang : "en", // English unless the user picks another
         };
     });
 

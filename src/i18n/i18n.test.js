@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectLanguage, translate } from "./i18n.js";
+import { translate } from "./i18n.js";
 import { messages } from "./messages.js";
 
 describe("translate", () => {
@@ -21,13 +21,5 @@ describe("messages", () => {
             expect(messages.pt, key).toHaveProperty([key]);
             expect(placeholders(messages.pt[key]), key).toEqual(placeholders(text));
         }
-    });
-});
-
-describe("detectLanguage", () => {
-    it("uses Portuguese for any pt-* browser language, English otherwise", () => {
-        expect(detectLanguage(["pt-BR", "en"])).toBe("pt");
-        expect(detectLanguage(["en-US"])).toBe("en");
-        expect(detectLanguage([])).toBe("en");
     });
 });
