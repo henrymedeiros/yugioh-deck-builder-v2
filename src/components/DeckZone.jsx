@@ -10,6 +10,10 @@ import { checkAdd, checkMove, ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
 import { endDrag, getDrag, startDrag } from "../utils/dragState.js";
 import { cardLabel } from "../utils/cardLabel.js";
 import { useFormat } from "../contexts/FormatContext.jsx";
+import { useElementSize } from "../hooks/useElementSize.js";
+import { fitCards } from "../lib/cardLayout.js";
+
+const CARD_GAP = 4;
 
 // Grid size per zone. The main deck grows from 10x4 (40 cards) to 12x5 (60).
 function gridFor(zone, count) {
@@ -29,6 +33,9 @@ export default function DeckZone({ zone }) {
     const cards = deck[zone];
     const { columns, rows } = gridFor(zone, cards.length);
     const roving = useRovingFocus(cards.length, columns);
+    const [gridRef, gridSize] = useElementSize();
+    const fit = fitCards({ ...gridSize, columns, rows, count: cards.length, gap: CARD_GAP });
+    const singleRow = rows === 1;
     // Drop feedback: null, or { valid, index } where index is the card the drop goes before.
     const [drop, setDrop] = useState(null);
 
@@ -102,13 +109,20 @@ export default function DeckZone({ zone }) {
                 <DeckStats deck={cards} />
             </AreaTitle>
             <div
-                className="deck-grid"
+                ref={gridRef}
+                className={`deck-grid ${singleRow ? "deck-grid--row" : ""}`}
                 role="list"
                 aria-describedby="deck-card-help"
-                style={{
-                    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-                }}
+                style={
+                    fit && {
+                        "--card-w": `${fit.cardWidth}px`,
+                        "--card-h": `${fit.cardHeight}px`,
+                        "--card-step": `${fit.step}px`,
+                        "--card-gap": `${CARD_GAP}px`,
+                        "--columns": columns,
+                        "--rows": rows,
+                    }
+                }
             >
                 {cards.map((card, index) => (
                     <div
