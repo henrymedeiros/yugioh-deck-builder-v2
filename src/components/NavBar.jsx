@@ -15,7 +15,6 @@ import Menu from "./ui/Menu.jsx";
 import MyDecksModal from "./MyDecksModal.jsx";
 import TestHandModal from "./TestHandModal.jsx";
 import ProbabilityModal from "./ProbabilityModal.jsx";
-import ImportTextModal from "./ImportTextModal.jsx";
 
 const ids = (cards) => cards.map((card) => card.id);
 const deckIds = (deck) => ({ main: ids(deck.main), extra: ids(deck.extra), side: ids(deck.side) });
@@ -49,7 +48,7 @@ function NavBar() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, []);
 
-    /** Loads a deck pasted or read as ydke:// or .ydk text. Returns false if the text isn't a deck. */
+    /** Loads a deck from .ydk text. Returns false if the text isn't a deck. */
     function loadDeckText(text, name) {
         const parsed = parseDeckText(text);
         if (!parsed) return false;
@@ -137,21 +136,13 @@ function NavBar() {
 
     const fileItems = [
         { label: t("file.importYdk"), onSelect: openFilePicker, disabled: loading },
-        { label: t("file.importText"), onSelect: () => setTool("import"), disabled: loading },
         { label: t("file.exportYdk"), onSelect: exportYdk },
-        { label: t("file.demo"), onSelect: loadDemoDeck, disabled: loading },
-        {
-            label: t("file.clear"),
-            onSelect: () => {
-                clearDeck();
-                toast(t("file.cleared"));
-            },
-        },
     ];
 
     const toolItems = [
         { label: t("tools.hand"), onSelect: () => setTool("hand") },
         { label: t("tools.odds"), onSelect: () => setTool("odds") },
+        { label: t("tools.demo"), onSelect: loadDemoDeck, disabled: loading },
     ];
 
     const shareItems = [
@@ -196,6 +187,15 @@ function NavBar() {
                 <button className="nav-button" onClick={library.startNew}>
                     {t("nav.new")}
                 </button>
+                <button
+                    className="nav-button"
+                    onClick={() => {
+                        clearDeck();
+                        toast(t("nav.cleared"));
+                    }}
+                >
+                    {t("nav.clear")}
+                </button>
                 <Menu label={t("nav.share")} items={shareItems} />
                 <Menu label={t("nav.tools")} items={toolItems} />
                 <Menu label={t("nav.file")} items={fileItems} />
@@ -204,11 +204,6 @@ function NavBar() {
 
             <TestHandModal open={tool === "hand"} onClose={() => setTool(null)} />
             <ProbabilityModal open={tool === "odds"} onClose={() => setTool(null)} />
-            <ImportTextModal
-                open={tool === "import"}
-                onClose={() => setTool(null)}
-                onImport={(text) => loadDeckText(text, t("file.importedName"))}
-            />
             <MyDecksModal
                 open={myDecksOpen}
                 onClose={() => setMyDecksOpen(false)}

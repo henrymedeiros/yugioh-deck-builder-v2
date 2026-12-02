@@ -28,15 +28,13 @@ export const messages = {
         "nav.actions": "Deck actions",
 
         "file.importYdk": "Import .ydk file",
-        "file.importText": "Import from text (ydke://)",
         "file.exportYdk": "Export .ydk file",
-        "file.demo": "Load demo deck",
-        "file.clear": "Clear deck",
-        "file.cleared": "Deck cleared",
+        "tools.demo": "Load demo deck",
+        "nav.clear": "Clear",
+        "nav.cleared": "Deck cleared",
         "file.invalidYdk": "Invalid .ydk file format.",
         "file.demoFailed": "Failed to load the demo deck.",
         "file.demoName": "Demo deck",
-        "file.importedName": "Imported deck",
 
         "share.link": "Copy share link",
         "share.text": "Copy card list (text)",
@@ -167,11 +165,6 @@ export const messages = {
         "odds.inCondition": "(in condition {number})",
         "odds.add": "+ Add condition",
 
-        "import.title": "Import deck from text",
-        "import.label": "Paste a ydke:// link (EDOPro, YGO Omega, YGOPRODeck) or the content of a .ydk file:",
-        "import.invalid": "This is not a ydke:// link or .ydk deck.",
-        "import.submit": "Import",
-
         "prices.title": "Deck price",
         "prices.store": "Store:",
         "prices.total": "Total:",
@@ -211,15 +204,13 @@ export const messages = {
         "nav.actions": "Ações do deck",
 
         "file.importYdk": "Importar arquivo .ydk",
-        "file.importText": "Importar de texto (ydke://)",
         "file.exportYdk": "Exportar arquivo .ydk",
-        "file.demo": "Carregar deck de exemplo",
-        "file.clear": "Limpar deck",
-        "file.cleared": "Deck limpo",
+        "tools.demo": "Carregar deck de exemplo",
+        "nav.clear": "Limpar",
+        "nav.cleared": "Deck limpo",
         "file.invalidYdk": "Arquivo .ydk inválido.",
         "file.demoFailed": "Não foi possível carregar o deck de exemplo.",
         "file.demoName": "Deck de exemplo",
-        "file.importedName": "Deck importado",
 
         "share.link": "Copiar link de compartilhamento",
         "share.text": "Copiar lista de cartas (texto)",
@@ -349,11 +340,6 @@ export const messages = {
         "odds.remove": "Remover",
         "odds.inCondition": "(na condição {number})",
         "odds.add": "+ Adicionar condição",
-
-        "import.title": "Importar deck de texto",
-        "import.label": "Cole um link ydke:// (EDOPro, YGO Omega, YGOPRODeck) ou o conteúdo de um arquivo .ydk:",
-        "import.invalid": "Isto não é um link ydke:// nem um deck .ydk.",
-        "import.submit": "Importar",
 
         "prices.title": "Preço do deck",
         "prices.store": "Loja:",

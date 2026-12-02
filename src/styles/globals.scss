@@ -630,19 +630,6 @@ $deck-fixed-height: 124px;
     }
 }
 
-.import-form{
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    textarea{
-        background-color: #000;
-        border: 1px solid #555;
-        padding: 8px;
-        font-family: monospace;
-        font-size: 12px;
-    }
-}
-
 .vendor-select select{
     background-color: #000;
     color: #fff;
