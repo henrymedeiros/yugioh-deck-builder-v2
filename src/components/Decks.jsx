@@ -35,10 +35,16 @@ function ZoneTabs({ active, onChange }) {
     );
 }
 
+// Deck column width per pixel of card height: 4 rows of 10 cards plus one Extra/Side
+// row is 0.729 widths tall; 5 rows of 12 (over 40 cards) plus that row is 0.754.
+const WIDTH_PER_HEIGHT = { regular: 1 / 0.729216, large: 1 / 0.753523 };
+
 function Decks() {
+    const { deck } = useDecksContext();
     const [tab, setTab] = useState("extra");
+    const ratio = deck.main.length > 40 ? WIDTH_PER_HEIGHT.large : WIDTH_PER_HEIGHT.regular;
     return (
-        <div className="decks">
+        <div className="decks" style={{ "--deck-ratio": ratio }}>
             <DeckStatus />
             <DeckZone zone="main" />
             <DeckZone zone={tab} header={<ZoneTabs active={tab} onChange={setTab} />} />

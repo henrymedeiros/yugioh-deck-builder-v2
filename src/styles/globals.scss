@@ -63,24 +63,33 @@ footer{
     }
 }
 
+// A size container, so the deck column can size itself from the available height.
 .appSections{
-    min-height: calc(100% - $nav-height - $footer-height);
+    flex: 1;
+    min-height: 0;
     width: 100%;
     display: flex;
     font-size: $app-sections-font-size;
+    container-type: size;
 }
 
 .cardInfo{
     max-height: 100%;
     overflow: auto;
-    width: 21%;
+    flex: 21 1 0;
+    min-width: 0;
     margin-right: $margin-between-sections;
 }
 
-// Zones take their natural height (cards fill the width); scroll if the window is short.
+// $deck-fixed-height: status bar, zone titles, borders and gaps (everything but cards).
+$deck-fixed-height: 124px;
+
+// As wide as the cards can be while all of them fit the height (no scroll);
+// the side panels share whatever width is left.
 .decks{
     height: 100%;
-    width: 55%;
+    width: min(60%, calc((100cqh - #{$deck-fixed-height}) * var(--deck-ratio) + 2px));
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     gap: $margin-between-sections;
@@ -135,7 +144,8 @@ footer{
 }
 
 .cardsSearch{
-    width: 24%;
+    flex: 24 1 0;
+    min-width: 0;
     height: 100%;
     display: flex;
     flex-direction: column;
