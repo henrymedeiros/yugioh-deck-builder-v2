@@ -9,7 +9,7 @@ $bg: #000;
 $ink: #fff;
 $text-soft: #e5e5e5;
 $mute: #a3a3a3;
-$faint: #737373;
+$faint: #7a7a7a; // the darkest gray that still reads at 4.5:1 on black
 $line: #262626;
 $line-strong: #404040;
 $raised: #141414;
@@ -18,7 +18,7 @@ $red: #e10600;
 $footer-height: 36px;
 
 *{
-    font-family: 'Archivo', sans-serif;
+    font-family: 'Archivo Variable', sans-serif;
 }
 
 html{
@@ -1194,10 +1194,12 @@ input[type="search"]::-webkit-search-cancel-button{
     font-size: 12px;
     .footer-link{
         color: $mute;
+        text-decoration: underline;
+        text-decoration-color: $line-strong;
+        text-underline-offset: 3px;
         &:hover{
             color: $ink;
-            text-decoration: underline;
-            text-underline-offset: 3px;
+            text-decoration-color: currentColor;
         }
     }
     .language-select select{
@@ -1448,7 +1450,7 @@ input[type="search"]::-webkit-search-cancel-button{
 // square corners, and ring icons in the banlist style (Toasts.jsx).
 // ---------------------------------------------------------------------------
 :root{
-    --toastify-font-family: 'Archivo', sans-serif;
+    --toastify-font-family: 'Archivo Variable', sans-serif;
     --toastify-color-dark: #000;
     --toastify-text-color-dark: #{$ink};
     --toastify-toast-width: 360px;

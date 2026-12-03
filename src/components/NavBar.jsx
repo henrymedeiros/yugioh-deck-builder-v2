@@ -123,7 +123,7 @@ function NavBar() {
         <header id="appNavbar">
             {/* The game's logo, then the app's name after a hairline, like a product sub-brand. */}
             <div className="brand">
-                <img src="/yu-gi-oh_logo.png" alt="Yu-Gi-Oh!" width="350" height="123" />
+                <img src={`${import.meta.env.BASE_URL}yu-gi-oh_logo.png`} alt="Yu-Gi-Oh!" width="350" height="123" />
                 <span>{t("app.title")}</span>
             </div>
 

@@ -4,9 +4,12 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const DAY = 60 * 60 * 24
+// GitHub Pages serves the app under /<repo>/; the deploy workflow sets BASE_PATH.
+const base = process.env.BASE_PATH || '/'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -14,6 +17,7 @@ export default defineConfig({
     // card data and images are cached as they are used.
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
       includeAssets: ['yugioh.ico', 'apple-touch-icon.png', 'card_back.jpg', 'demo.ydk'],
       manifest: {
         name: 'Yu-Gi-Oh! Deck Builder',
@@ -22,7 +26,8 @@ export default defineConfig({
         theme_color: '#000000',
         background_color: '#000000',
         display: 'standalone',
-        start_url: '/',
+        start_url: base,
+        scope: base,
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -30,8 +35,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,jpg,ttf,ydk}'],
-        navigateFallback: '/index.html',
+        globPatterns: ['**/*.{js,css,html,ico,png,jpg,ttf,woff2,ydk}'],
+        navigateFallback: `${base}index.html`,
         runtimeCaching: [
           {
             // Card search and deck loading: fresh data online, last answer offline.

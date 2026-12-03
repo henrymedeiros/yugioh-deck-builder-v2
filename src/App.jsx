@@ -22,7 +22,7 @@ function App() {
     useFrameInset();
     const { t } = useI18n();
     return (
-        <Router>
+        <Router basename={import.meta.env.BASE_URL}>
             <div className="app">
                 <Toasts />
                 <ConfirmHost />

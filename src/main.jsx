@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+// Archivo with its width axis, served with the app (no font request to Google, works offline).
+import "@fontsource-variable/archivo/wdth.css";
 import "./index.css";
 import { SelectedCardProvider } from "./contexts/SelectedCardContext";
 import { DecksProvider } from "./contexts/DecksContext";

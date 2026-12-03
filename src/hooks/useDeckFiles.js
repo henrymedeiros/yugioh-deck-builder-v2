@@ -36,7 +36,7 @@ export function useDeckFiles() {
     }
 
     function loadDemoDeck() {
-        fetch("/demo.ydk")
+        fetch(`${import.meta.env.BASE_URL}demo.ydk`)
             .then((response) => {
                 if (!response.ok) throw new Error("Failed to load deck file");
                 return response.text();
