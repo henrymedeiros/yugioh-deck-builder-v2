@@ -23,13 +23,16 @@ function useTranslatedCard(card, lang) {
     return translation;
 }
 
+// The API sends -1 for a "?" stat (e.g. The Winged Dragon of Ra).
+const stat = (value) => (value == null || value < 0 ? "?" : value);
+
 /** ATK, DEF, Level/Rank/Link and Attribute of a monster. */
 function MonsterStats({ card }) {
     const { t } = useI18n();
     const level = cardLevel(card);
     const stats = [
-        ["ATK", card.atk ?? "?"],
-        card.def != null && ["DEF", card.def],
+        ["ATK", stat(card.atk)],
+        card.def != null && ["DEF", stat(card.def)],
         level && [t(level.key), level.value],
         card.attribute && [t("info.attribute"), card.attribute],
     ].filter(Boolean);
