@@ -344,6 +344,12 @@ select{
     display: flex;
     flex-direction: column;
     gap: 20px;
+    // On wide screens the text stays a readable column in the middle of the panel.
+    > .card-title, > .card-stats, > .card-desc, > .card-foot{
+        width: 100%;
+        max-width: 560px;
+        align-self: center;
+    }
     // Small enough that the name, stats and most of the text fit without scrolling.
     .card-art{
         width: min(100%, 220px);
@@ -856,8 +862,11 @@ $deck-fixed-height: 244px;
 // ---------------------------------------------------------------------------
 // Card search
 // ---------------------------------------------------------------------------
+// Capped so the results stay a compact binder (about six columns); past the cap
+// the card panel takes the extra width. The deck column is sized on its own.
 .cardsSearch{
-    flex: 24 1 0;
+    flex: 20 1 0;
+    max-width: 460px;
     min-width: 0;
     height: 100%;
     display: flex;
@@ -1072,7 +1081,7 @@ $deck-fixed-height: 244px;
 // as fit the panel, 4px apart. A badge shows copies already in the deck.
 .results{
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
     gap: 4px;
     padding: 8px;
 }
