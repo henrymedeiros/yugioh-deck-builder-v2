@@ -120,11 +120,9 @@ function NavBar() {
 
     return (
         <header id="appNavbar">
+            {/* The game's logo, then the app's name after a hairline, like a product sub-brand. */}
             <div className="brand">
-                <svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true" focusable="false">
-                    <rect x="0.75" y="0.75" width="16.5" height="24.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                    <rect x="3.5" y="4" width="11" height="9" fill="currentColor" />
-                </svg>
+                <img src="/yu-gi-oh_logo.png" alt="Yu-Gi-Oh!" width="350" height="123" />
                 <span>{t("app.title")}</span>
             </div>
 
