@@ -35,7 +35,7 @@ function Decks() {
     const ratio = deck.main.length > 40 ? WIDTH_PER_HEIGHT.large : WIDTH_PER_HEIGHT.regular;
     const isEmpty = deck.main.length + deck.extra.length + deck.side.length === 0;
     return (
-        <main className="decks" style={{ "--deck-ratio": ratio }}>
+        <main id="deck-panel" className="decks" style={{ "--deck-ratio": ratio }}>
             <DeckStatus />
             <DeckZone zone="main" overlay={isEmpty && <EmptyDeck />} />
             <DeckZone zone="extra" />

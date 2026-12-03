@@ -63,8 +63,9 @@ export function DeckBar({ deck }) {
         <div className="deck-bar" role="img" aria-label={t("deck.bar", { count: deck.length, max, min })}>
             <span className="deck-bar-track" />
             {groups.map(({ group, count }) => {
-                const width = (Math.min(count, max - left) / max) * 100;
-                const style = { left: `${(left / max) * 100}%`, width: `${width}%`, background: GROUP_COLORS[group] };
+                // Full-width strip moved and scaled into place, so changes animate on transform only.
+                const share = Math.min(count, max - left) / max;
+                const style = { transform: `translateX(${(left / max) * 100}%) scaleX(${share})`, background: GROUP_COLORS[group] };
                 left += count;
                 return <span key={group} className="deck-bar-fill" style={style} />;
             })}

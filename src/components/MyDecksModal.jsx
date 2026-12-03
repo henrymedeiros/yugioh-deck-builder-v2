@@ -11,7 +11,7 @@ export default function MyDecksModal({ open, onClose, library, currentId }) {
     return (
         <Modal open={open} onClose={onClose} title={t("nav.myDecks")} className="my-decks">
             {library.decks.length === 0 ? (
-                <p className="text-white/70">{t("library.empty")}</p>
+                <p className="muted">{t("library.empty")}</p>
             ) : (
                 <ul className="saved-decks">
                     {library.decks.map((saved) => (

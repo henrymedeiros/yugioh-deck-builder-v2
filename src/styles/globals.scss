@@ -13,7 +13,10 @@ $faint: #7a7a7a; // the darkest gray that still reads at 4.5:1 on black
 $line: #262626;
 $line-strong: #404040;
 $raised: #141414;
+$slot: #1a1a1a; // outline of an empty card slot
+$ink-hover: #d4d4d4; // filled button under the pointer
 $red: #e10600;
+$red-hover: #b80500;
 
 $footer-height: 36px;
 
@@ -154,7 +157,7 @@ select{
     color: $bg;
     font-weight: 600;
     &:hover{
-        background-color: #d4d4d4;
+        background-color: $ink-hover;
     }
     &:disabled{
         background-color: $line-strong;
@@ -229,8 +232,8 @@ select{
     background-color: $red;
     font-weight: 600;
     &:hover{
-        background-color: #b80500;
-        border-color: #b80500;
+        background-color: $red-hover;
+        border-color: $red-hover;
     }
 }
 
@@ -742,8 +745,11 @@ $deck-fixed-height: 244px;
     }
     .deck-bar-fill{
         top: 6px;
+        left: 0;
+        width: 100%;
         height: 6px;
-        transition: left 0.2s ease-out, width 0.2s ease-out;
+        transform-origin: left center;
+        transition: transform 0.2s ease-out;
         @media (prefers-reduced-motion: reduce){
             transition: none;
         }
@@ -804,7 +810,7 @@ $deck-fixed-height: 244px;
     // Empty positions, so the deck's shape is visible before it's full.
     .slot{
         aspect-ratio: 421 / 614;
-        box-shadow: inset 0 0 0 1px #1a1a1a;
+        box-shadow: inset 0 0 0 1px $slot;
     }
 }
 
@@ -813,10 +819,10 @@ $deck-fixed-height: 244px;
 .deck-grid.is-dealing{
     overflow: visible;
     // The slots stay drawn under cards that haven't landed yet.
-    background-image: linear-gradient(to right, #1a1a1a 1px, transparent 1px),
-        linear-gradient(to bottom, #1a1a1a 1px, transparent 1px);
+    background-image: linear-gradient(to right, $slot 1px, transparent 1px),
+        linear-gradient(to bottom, $slot 1px, transparent 1px);
     background-size: calc(100% / var(--slot-cols)) calc(100% / var(--slot-rows));
-    box-shadow: inset -1px -1px 0 #1a1a1a;
+    box-shadow: inset -1px -1px 0 $slot;
     .card{
         animation: deal var(--deal-duration) cubic-bezier(0.2, 0.8, 0.2, 1) var(--deal-delay) both;
     }
@@ -1312,6 +1318,25 @@ input[type="search"]::-webkit-search-cancel-button{
     }
 }
 
+// Secondary text in modals.
+.muted{
+    color: $mute;
+}
+.modal-note{
+    margin-top: 12px;
+    color: $mute;
+    font-size: 12px;
+}
+.probability{
+    .is-taken{
+        color: $faint;
+        cursor: default;
+    }
+    .add-condition{
+        margin-top: 12px;
+    }
+}
+
 .saved-decks{
     display: flex;
     flex-direction: column;
@@ -1480,7 +1505,7 @@ input[type="search"]::-webkit-search-cancel-button{
 // ---------------------------------------------------------------------------
 :root{
     --toastify-font-family: 'Archivo Variable', sans-serif;
-    --toastify-color-dark: #000;
+    --toastify-color-dark: #{$bg};
     --toastify-text-color-dark: #{$ink};
     --toastify-toast-width: 360px;
     --toastify-toast-min-height: 0px;
@@ -1492,7 +1517,7 @@ input[type="search"]::-webkit-search-cancel-button{
 }
 
 .Toastify__toast{
-    border: 1px solid #f2f2f2;
+    border: 1px solid $text-soft;
     gap: 12px;
     align-items: center;
     font-size: 14px;
@@ -1537,8 +1562,8 @@ input[type="search"]::-webkit-search-cancel-button{
     cursor: pointer;
     transition: color 0.15s, background-color 0.15s;
     &:hover{
-        color: #fff;
-        background-color: #222;
+        color: $ink;
+        background-color: $line;
     }
 }
 
@@ -1559,5 +1584,173 @@ input[type="search"]::-webkit-search-cancel-button{
 @media (prefers-reduced-motion: reduce){
     .toast-enter, .toast-exit{
         animation-name: none;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Touch screens: every control is at least 44px tall, so it can be hit with a
+// thumb. Mouse users keep the denser desktop sizes.
+// ---------------------------------------------------------------------------
+@media (pointer: coarse){
+    .btn, .btn-sm, .danger-button, .segmented-control button,
+    .Search .chip, .Search .sort-field select, .Search .searchBar .search-mode{
+        min-height: 44px;
+    }
+    .btn-icon{
+        width: 44px;
+    }
+    .Search .searchBar{
+        height: 48px;
+        .clearSearch{
+            width: 44px;
+            height: 44px;
+        }
+    }
+    .menu .menu-list button{
+        height: 48px;
+    }
+    .toast-close{
+        width: 44px;
+        height: 44px;
+        margin: -12px -12px -12px auto;
+    }
+    .modal .modal-close{
+        width: 44px;
+        height: 44px;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phones and narrow windows: one panel at a time (Deck, Search or Card), picked
+// from a tab bar at the bottom. The deck scrolls here, in 5 columns of cards
+// big enough to tap, instead of fitting the height.
+// ---------------------------------------------------------------------------
+.mobile-tabs{
+    display: none;
+}
+
+@media (max-width: 899px){
+    #appNavbar{
+        gap: 10px 16px;
+        padding: 8px 16px;
+    }
+    // Logo and deck name share the first row; the actions wrap below.
+    .brand{
+        gap: 0;
+        img{
+            height: 34px;
+        }
+        // Hidden from view only: the page title still reads "Yu-Gi-Oh! Deck Builder".
+        span{
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+    .deck-name{
+        flex: 1 1 0;
+        max-width: none;
+        min-width: 0;
+    }
+    .nav-actions{
+        margin-left: 0;
+        flex-basis: 100%;
+        order: 4;
+    }
+    .nav-divider{
+        display: none;
+    }
+
+    .appSections{
+        container-type: normal;
+        > *{
+            flex: 1 1 auto;
+            width: 100%;
+            max-width: none;
+            border-left: 0;
+            border-right: 0;
+        }
+        &[data-tab="deck"] > :not(.decks),
+        &[data-tab="search"] > :not(.cardsSearch),
+        &[data-tab="card"] > :not(.cardInfo){
+            display: none;
+        }
+    }
+    .decks{
+        width: 100%;
+        padding: 16px;
+    }
+    // The legality line gets its own row under the format picker.
+    .deck-status{
+        flex-wrap: wrap;
+        .deck-status-text{
+            order: 3;
+            flex-basis: 100%;
+        }
+        .deck-status-actions{
+            margin-left: auto;
+        }
+    }
+    // 5 columns everywhere; the inline grid sizes from DeckZone are for desktop.
+    .deck-grid, .deck-grid--row{
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        aspect-ratio: auto !important;
+        .card + .card{
+            margin-left: 0;
+        }
+    }
+    .cardInfo .card-art{
+        width: min(100%, 260px);
+    }
+
+    // Credits and language live with the card details, not under every tab.
+    .app:not(:has(.appSections[data-tab="card"])) .app-footer{
+        display: none;
+    }
+    .app-footer{
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 16px;
+        padding: 8px 16px;
+        text-align: center;
+    }
+
+    .mobile-tabs{
+        display: flex;
+        flex-shrink: 0;
+        border-top: 1px solid $line;
+        background-color: $bg;
+        padding-bottom: env(safe-area-inset-bottom);
+        button{
+            position: relative;
+            flex: 1;
+            min-height: 56px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: $faint;
+            font-size: 12px;
+            cursor: pointer;
+            &[aria-current="page"]{
+                color: $ink;
+                font-weight: 600;
+                box-shadow: inset 0 2px 0 $ink;
+            }
+        }
+        .mobile-tab-count{
+            position: absolute;
+            top: 6px;
+            left: calc(50% + 10px);
+            font-size: 11px;
+        }
+    }
+    :root{
+        --toastify-toast-bottom: 72px;
     }
 }

@@ -12,7 +12,8 @@ import ConfirmHost from "./components/ui/ConfirmDialog.jsx";
 import { BrowserRouter as Router } from "react-router-dom";
 
 import Footer from "./components/Footer.jsx";
-import React from "react";
+import MobileTabs from "./components/MobileTabs.jsx";
+import React, { useState } from "react";
 import { useAutosave } from "./hooks/useDeckLibrary.js";
 import { useFrameInset } from "./hooks/useFrameInset.js";
 import { useI18n } from "./i18n/useI18n.js";
@@ -21,6 +22,8 @@ function App() {
     useAutosave();
     useFrameInset();
     const { t } = useI18n();
+    // Which panel a phone shows (CSS ignores it on wider screens).
+    const [mobileTab, setMobileTab] = useState("deck");
     return (
         <Router basename={import.meta.env.BASE_URL}>
             <div className="app">
@@ -30,7 +33,7 @@ function App() {
                 <Toasts />
                 <ConfirmHost />
                 <NavBar></NavBar>
-                <div className="appSections">
+                <div className="appSections" data-tab={mobileTab}>
                     <CardInfo></CardInfo>
 
                     <Decks></Decks>
@@ -39,6 +42,7 @@ function App() {
                     </SearchProvider>
                 </div>
                 <Footer></Footer>
+                <MobileTabs active={mobileTab} onChange={setMobileTab} />
                 <p id="search-card-help" className="sr-only">
                     {t("search.help")}
                 </p>

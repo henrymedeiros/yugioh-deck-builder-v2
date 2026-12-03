@@ -11,6 +11,7 @@ function CardsSearch() {
 
     return (
         <aside
+            id="card-search"
             className={`cardsSearch ${isDropTarget ? "drop-remove" : ""}`}
             onDragOver={(e) => {
                 if (getDrag()?.source !== "deck") return;

@@ -39,7 +39,7 @@ export default function PricesModal({ open, onClose }) {
                 <VendorSelect />
                 <span>
                     {t("prices.total")} <strong>{money(total.total)}</strong>
-                    {total.missing > 0 && <span className="text-white/70"> {t("prices.missing", { count: total.missing })}</span>}
+                    {total.missing > 0 && <span className="muted"> {t("prices.missing", { count: total.missing })}</span>}
                 </span>
             </div>
             {rows.length === 0 ? (
@@ -78,7 +78,7 @@ export default function PricesModal({ open, onClose }) {
                     </table>
                 </div>
             )}
-            <p className="text-xs text-white/60 mt-3">{t("prices.note")}</p>
+            <p className="modal-note">{t("prices.note")}</p>
         </Modal>
     );
 }

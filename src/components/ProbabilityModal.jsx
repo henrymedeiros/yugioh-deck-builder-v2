@@ -56,7 +56,7 @@ function Condition({ condition, index, cards, usedElsewhere, onChange, onRemove,
                     const takenBy = usedElsewhere.get(name);
                     return (
                         <li key={name}>
-                            <label className={takenBy ? "opacity-50" : ""}>
+                            <label className={takenBy ? "is-taken" : ""}>
                                 <input
                                     type="checkbox"
                                     checked={condition.names.includes(name)}
@@ -64,7 +64,7 @@ function Condition({ condition, index, cards, usedElsewhere, onChange, onRemove,
                                     onChange={() => toggle(name)}
                                 />
                                 {name} ×{copies}
-                                {takenBy && <span className="text-xs"> {t("odds.inCondition", { number: takenBy })}</span>}
+                                {takenBy && <span className="muted"> {t("odds.inCondition", { number: takenBy })}</span>}
                             </label>
                         </li>
                     );
@@ -116,7 +116,7 @@ export default function ProbabilityModal({ open, onClose }) {
                                 {t("hand.second")}
                             </label>
                         </fieldset>
-                        <span className="text-white/70">{t("odds.deckSize", { count: deckSize })}</span>
+                        <span className="muted">{t("odds.deckSize", { count: deckSize })}</span>
                     </div>
 
                     <p className="result" aria-live="polite">
@@ -153,7 +153,7 @@ export default function ProbabilityModal({ open, onClose }) {
                             );
                         })}
                     </div>
-                    <button className="btn btn-outline mt-3" onClick={() => setConditions((list) => [...list, newCondition()])}>
+                    <button className="btn btn-outline add-condition" onClick={() => setConditions((list) => [...list, newCondition()])}>
                         {t("odds.add")}
                     </button>
                 </>

@@ -48,7 +48,7 @@ export default function TestHandModal({ open, onClose }) {
                         <button className="btn btn-outline" onClick={drawOne} disabled={draw.rest.length === 0}>
                             {t("hand.draw")}
                         </button>
-                        <span className="text-white/70" aria-live="polite">
+                        <span className="muted" aria-live="polite">
                             {t("hand.left", { count: draw.rest.length })}
                         </span>
                     </div>
