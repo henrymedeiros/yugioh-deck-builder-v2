@@ -430,7 +430,7 @@ select{
 
 // Status bar + main zone header + bar + tabs, plus paddings and gaps:
 // everything in the deck column but the cards.
-$deck-fixed-height: 206px;
+$deck-fixed-height: 244px;
 
 // As wide as the cards can be while all of them fit the height (no scroll);
 // the side panels share whatever width is left.
