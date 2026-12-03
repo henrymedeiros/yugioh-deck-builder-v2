@@ -260,9 +260,9 @@ select{
     display: flex;
     flex-direction: column;
     gap: 20px;
+    // Small enough that the name, stats and most of the text fit without scrolling.
     .card-art{
-        width: 100%;
-        max-width: 340px;
+        width: min(100%, 220px);
         aspect-ratio: 421 / 614;
         align-self: center;
     }
