@@ -1,7 +1,7 @@
 {
-  "name": "yugioh-deck-editor",
+  "name": "yugioh-deck-builder-v2",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -28,5 +28,6 @@
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "Build, test and share Yu-Gi-Oh! decks in the browser."
 }
