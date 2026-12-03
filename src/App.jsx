@@ -14,10 +14,12 @@ import { BrowserRouter as Router } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import React from "react";
 import { useAutosave } from "./hooks/useDeckLibrary.js";
+import { useFrameInset } from "./hooks/useFrameInset.js";
 import { useI18n } from "./i18n/useI18n.js";
 
 function App() {
     useAutosave();
+    useFrameInset();
     const { t } = useI18n();
     return (
         <Router>
