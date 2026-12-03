@@ -13,7 +13,7 @@ const CardItem = ({ cardData }) => {
 
     return (
         <div className="cardItem">
-            <img src={cardData.imgUrl} alt="" loading="lazy" draggable={false} />
+            <img src={cardData.imgUrl} alt="" width="421" height="614" loading="lazy" draggable={false} />
             {MARKED.has(status) && (
                 <span className="ban-badge" title={t(`ban.${status}`)} aria-hidden="true">
                     <BanIcon status={status} />

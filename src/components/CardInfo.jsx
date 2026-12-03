@@ -88,10 +88,16 @@ export default function CardInfo() {
 
     return (
         <aside id="card-info" className="cardInfo" aria-live="polite">
-            <img className="card-art" src={card.imgUrlBig} alt={card.name} />
+            <img className="card-art" src={card.imgUrlBig} alt={card.name} width="421" height="614" fetchPriority="high" />
             <div className="card-title">
-                <h2 lang={textLang}>{name}</h2>
-                {translation && translation.name !== card.name && <p lang="en">{card.name}</p>}
+                <h2 lang={textLang} translate={translation ? undefined : "no"}>
+                    {name}
+                </h2>
+                {translation && translation.name !== card.name && (
+                    <p lang="en" translate="no">
+                        {card.name}
+                    </p>
+                )}
                 <p>{cardKind(card)}</p>
             </div>
             {!isSpell(card) && !isTrap(card) && <MonsterStats card={card} />}

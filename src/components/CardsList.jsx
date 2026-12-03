@@ -15,7 +15,7 @@ function Centered({ children }) {
 }
 
 /** Number of columns the results grid currently has (it changes with the panel width). */
-function useGridColumns(ref, fallback) {
+function useGridColumns(ref, fallback, hasGrid) {
     const [columns, setColumns] = useState(fallback);
     useEffect(() => {
         const grid = ref.current;
@@ -25,7 +25,7 @@ function useGridColumns(ref, fallback) {
         const observer = new ResizeObserver(measure);
         observer.observe(grid);
         return () => observer.disconnect();
-    });
+    }, [ref, fallback, hasGrid]);
     return columns;
 }
 
@@ -37,7 +37,7 @@ export default function CardsList() {
     const { t } = useI18n();
     const triggerRef = useRef(null);
     const gridRef = useRef(null);
-    const columns = useGridColumns(gridRef, 4);
+    const columns = useGridColumns(gridRef, 4, cards.length > 0);
     const roving = useRovingFocus(cards.length, columns);
     // Copies of each card already in the deck, shown on its corner.
     const copies = useMemo(() => {

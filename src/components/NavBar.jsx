@@ -122,10 +122,10 @@ function NavBar() {
     return (
         <header id="appNavbar">
             {/* The game's logo, then the app's name after a hairline, like a product sub-brand. */}
-            <div className="brand">
+            <h1 className="brand" translate="no">
                 <img src={`${import.meta.env.BASE_URL}yu-gi-oh_logo.png`} alt="Yu-Gi-Oh!" width="350" height="123" />
                 <span>{t("app.title")}</span>
-            </div>
+            </h1>
 
             {/* Looks like a field, with a pencil, so it reads as "type the deck's name here". */}
             <label className={`deck-name ${deckInfo.name.trim() ? "" : "is-empty"}`}>
@@ -133,6 +133,8 @@ function NavBar() {
                     <path d="M9.5 1.75l2.75 2.75L4.5 12.25H1.75V9.5z M8 3.25l2.75 2.75" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
                 </svg>
                 <input
+                    name="deck-name"
+                    autoComplete="off"
                     value={deckInfo.name}
                     placeholder={t("nav.namePlaceholder")}
                     aria-label={t("nav.deckName")}

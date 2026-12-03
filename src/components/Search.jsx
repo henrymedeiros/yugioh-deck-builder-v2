@@ -149,6 +149,9 @@ const Search = () => {
                 </svg>
                 <input
                     type="search"
+                    name="card-search"
+                    autoComplete="off"
+                    spellCheck={false}
                     placeholder={textMode === "fname" ? t("search.namePlaceholder") : t("search.textPlaceholder")}
                     aria-label={textMode === "fname" ? t("search.name") : t("search.text")}
                     value={text}

@@ -24,6 +24,9 @@ function App() {
     return (
         <Router basename={import.meta.env.BASE_URL}>
             <div className="app">
+                <a className="skip-link" href="#main-deck">
+                    {t("app.skip")}
+                </a>
                 <Toasts />
                 <ConfirmHost />
                 <NavBar></NavBar>
