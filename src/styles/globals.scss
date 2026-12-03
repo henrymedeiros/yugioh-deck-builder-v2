@@ -1068,60 +1068,47 @@ $deck-fixed-height: 244px;
     }
 }
 
-// Results as rows: thumbnail, name and kind, ATK/DEF.
+// Results as a dense grid of card images, like a card binder: as many columns
+// as fit the panel, 4px apart. A badge shows copies already in the deck.
 .results{
-    display: flex;
-    flex-direction: column;
-    padding: 4px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 4px;
+    padding: 8px;
 }
 
-.result-row{
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
+.search-card{
+    position: relative;
+    min-width: 0;
     cursor: pointer;
-    transition: background-color 0.1s;
+    .cardItem img{
+        display: block;
+        width: 100%;
+    }
     &:hover{
-        background-color: $raised;
+        z-index: 1;
+        outline: 2px solid $ink;
+        outline-offset: -1px;
     }
     &:focus-visible{
-        background-color: $raised;
+        z-index: 1;
         outline-offset: -2px;
     }
-    .result-thumb{
-        width: 34px;
-        flex-shrink: 0;
-        aspect-ratio: 421 / 614;
-    }
-    .result-text{
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        > span{
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-    }
-    .result-name{
-        font-weight: 600;
-    }
-    .result-kind{
-        color: $mute;
-        font-size: 12px;
-    }
-    .result-ban{
-        width: 16px;
-        height: 16px;
-        flex-shrink: 0;
-    }
-    .result-stats{
-        flex-shrink: 0;
-        font-size: 13px;
-        white-space: nowrap;
-    }
+}
+
+.copies-badge{
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    background-color: $bg;
+    box-shadow: 0 0 0 1px $line-strong;
+    font-size: 12px;
+    pointer-events: none;
 }
 
 .search-message{

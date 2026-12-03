@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MoonLoader } from "react-spinners";
-import BanIcon from "./BanIcon.jsx";
+import Card from "./Card.jsx";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
 import { useSearchContext } from "../contexts/SearchContext.jsx";
 import { useDecksContext } from "../contexts/DecksContext.jsx";
@@ -9,37 +9,42 @@ import { endDrag, startDrag } from "../utils/dragState.js";
 import { cardLabel } from "../utils/cardLabel.js";
 import { useFormat } from "../contexts/FormatContext.jsx";
 import { useI18n } from "../i18n/useI18n.js";
-import { banStatus } from "../lib/banlist.js";
-import { cardKind, cardStats } from "../utils/cardText.js";
 
 function Centered({ children }) {
     return <div className="search-message">{children}</div>;
 }
 
-/** One search result: thumbnail, name, kind, ATK/DEF. */
-function ResultRow({ card, format }) {
-    const status = banStatus(card, format);
-    return (
-        <>
-            <img className="result-thumb" src={card.imgUrl} alt="" loading="lazy" draggable={false} />
-            <span className="result-text">
-                <span className="result-name">{card.name}</span>
-                <span className="result-kind">{cardKind(card)}</span>
-            </span>
-            <BanIcon status={status} className="result-ban" />
-            <span className="result-stats num">{cardStats(card)}</span>
-        </>
-    );
+/** Number of columns the results grid currently has (it changes with the panel width). */
+function useGridColumns(ref, fallback) {
+    const [columns, setColumns] = useState(fallback);
+    useEffect(() => {
+        const grid = ref.current;
+        if (!grid) return;
+        const measure = () => setColumns(getComputedStyle(grid).gridTemplateColumns.split(" ").length || fallback);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(grid);
+        return () => observer.disconnect();
+    });
+    return columns;
 }
 
 export default function CardsList() {
-    const { addCard } = useDecksContext();
+    const { addCard, deck } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
     const { cards, status, nextOffset, loadMore } = useSearchContext();
     const { format } = useFormat();
     const { t } = useI18n();
     const triggerRef = useRef(null);
-    const roving = useRovingFocus(cards.length, 1);
+    const gridRef = useRef(null);
+    const columns = useGridColumns(gridRef, 4);
+    const roving = useRovingFocus(cards.length, columns);
+    // Copies of each card already in the deck, shown on its corner.
+    const copies = useMemo(() => {
+        const counts = new Map();
+        for (const card of [...deck.main, ...deck.extra, ...deck.side]) counts.set(card.name, (counts.get(card.name) ?? 0) + 1);
+        return counts;
+    }, [deck]);
     const loadMoreRef = useRef(loadMore);
     loadMoreRef.current = loadMore;
 
@@ -78,13 +83,17 @@ export default function CardsList() {
         content = <Centered>{t("search.none")}</Centered>;
     } else {
         content = (
-            <div className="results" role="list" aria-label={t("search.results")}>
+            <div className="results" ref={gridRef} role="list" aria-label={t("search.results")}>
                 {cards.map((card, index) => (
                     <div
                         key={card.id}
                         role="listitem"
-                        className="search-card result-row"
-                        aria-label={cardLabel(card, format, t)}
+                        className="search-card"
+                        aria-label={
+                            copies.get(card.name)
+                                ? `${cardLabel(card, format, t)}, ${t("search.inDeck", { count: copies.get(card.name) })}`
+                                : cardLabel(card, format, t)
+                        }
                         aria-describedby="search-card-help"
                         title={t("search.cardTitle")}
                         draggable
@@ -112,7 +121,12 @@ export default function CardsList() {
                         }}
                         onDragEnd={endDrag}
                     >
-                        <ResultRow card={card} format={format} />
+                        <Card cardData={card} />
+                        {copies.get(card.name) > 0 && (
+                            <span className="copies-badge num" aria-hidden="true">
+                                {copies.get(card.name)}
+                            </span>
+                        )}
                     </div>
                 ))}
             </div>
