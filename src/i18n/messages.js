@@ -18,6 +18,7 @@ export const messages = {
 
         "nav.deckName": "Deck name",
         "nav.untitled": "Untitled deck",
+        "nav.namePlaceholder": "Name your deck",
         "nav.save": "Save",
         "nav.saveTitle": "Save (Ctrl+S)",
         "nav.myDecks": "My Decks",
@@ -227,6 +228,7 @@ export const messages = {
 
         "nav.deckName": "Nome do deck",
         "nav.untitled": "Deck sem nome",
+        "nav.namePlaceholder": "Dê um nome ao deck",
         "nav.save": "Salvar",
         "nav.saveTitle": "Salvar (Ctrl+S)",
         "nav.myDecks": "Meus decks",

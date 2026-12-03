@@ -204,24 +204,61 @@ select{
     }
 }
 
+// The deck's name: a framed field with a pencil. While it's empty the frame is
+// dashed, like an empty card slot, and the prompt asks for a name.
 .deck-name{
     flex: 1 1 200px;
     max-width: 420px;
-    min-width: 120px;
-    padding: 8px 0;
-    background: transparent;
-    border-bottom: 1px solid $line;
-    font-size: 16px;
-    font-weight: 500;
-    transition: border-color 0.15s;
+    min-width: 160px;
+    height: 40px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid $line-strong;
+    color: $mute;
+    cursor: text;
+    transition: border-color 0.15s, color 0.15s;
+    svg{
+        flex-shrink: 0;
+    }
+    input{
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        background: transparent;
+        color: $ink;
+        font-size: 16px;
+        font-weight: 600;
+        caret-color: $ink;
+        &::placeholder{
+            color: $mute;
+            font-weight: 400;
+        }
+    }
     &:hover{
-        border-bottom-color: $line-strong;
+        border-color: $faint;
+        color: $ink;
     }
-    &:focus{
-        border-bottom-color: $ink;
+    &:focus-within{
+        border-color: $ink;
+        color: $ink;
     }
-    &::placeholder{
-        color: $faint;
+    &.is-empty{
+        border-style: dashed;
+        border-color: $faint;
+        color: $ink;
+        &:hover{
+            border-color: $mute;
+        }
+        &:focus-within{
+            border-style: solid;
+            border-color: $ink;
+        }
+    }
+    // The frame shows the focus; no second ring around it.
+    input:focus-visible{
+        outline: none;
     }
 }
 

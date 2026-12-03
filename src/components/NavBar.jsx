@@ -128,14 +128,21 @@ function NavBar() {
                 <span>{t("app.title")}</span>
             </div>
 
-            <input
-                className="deck-name"
-                value={deckInfo.name}
-                placeholder={t("nav.untitled")}
-                aria-label={t("nav.deckName")}
-                maxLength={60}
-                onChange={(e) => setDeckInfo((info) => ({ ...info, name: e.target.value }))}
-            />
+            {/* Looks like a field, with a pencil, so it reads as "type the deck's name here". */}
+            <label className={`deck-name ${deckInfo.name.trim() ? "" : "is-empty"}`}>
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                    <path d="M9.5 1.75l2.75 2.75L4.5 12.25H1.75V9.5z M8 3.25l2.75 2.75" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                </svg>
+                <input
+                    value={deckInfo.name}
+                    placeholder={t("nav.namePlaceholder")}
+                    aria-label={t("nav.deckName")}
+                    maxLength={60}
+                    spellCheck={false}
+                    onChange={(e) => setDeckInfo((info) => ({ ...info, name: e.target.value }))}
+                    onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                />
+            </label>
 
             <nav className="nav-actions" aria-label={t("nav.actions")}>
                 <button className="btn btn-primary" onClick={() => library.save()} title={t("nav.saveTitle")}>
