@@ -75,11 +75,14 @@ function StatusText() {
                     <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
                 </svg>
             </summary>
-            <ul>
+            <ol>
                 {issues.map((issue, i) => (
-                    <li key={i}>{issueMessage(issue, formatLabel, t)}</li>
+                    <li key={i}>
+                        <span className="issue-number num">{i + 1}</span>
+                        <span>{issueMessage(issue, formatLabel, t)}</span>
+                    </li>
                 ))}
-            </ul>
+            </ol>
         </details>
     );
 }

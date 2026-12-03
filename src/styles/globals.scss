@@ -513,7 +513,7 @@ $deck-fixed-height: 244px;
                 transform: rotate(180deg);
             }
         }
-        ul{
+        ol{
             position: absolute;
             z-index: 20;
             left: 0;
@@ -524,10 +524,19 @@ $deck-fixed-height: 244px;
             box-shadow: 0 0 0 1px $line, 0 16px 40px rgba(0, 0, 0, 0.8);
             font-size: 14px;
             li{
+                display: flex;
+                align-items: baseline;
+                gap: 12px;
                 padding: 10px 14px;
                 & + li{
                     border-top: 1px solid $line;
                 }
+            }
+            .issue-number{
+                flex-shrink: 0;
+                min-width: 1.5ch;
+                color: $faint;
+                text-align: right;
             }
         }
     }
