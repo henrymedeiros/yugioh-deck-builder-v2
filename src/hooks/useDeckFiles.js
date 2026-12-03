@@ -12,13 +12,13 @@ export function useDeckFiles() {
     const library = useDeckLibrary();
     const { t } = useI18n();
 
-    function loadYdkText(text, name) {
+    async function loadYdkText(text, name) {
         const parsed = parseDeckText(text);
         if (!parsed) {
             toast.error(t("file.invalidYdk"));
             return;
         }
-        if (!library.confirmDiscard()) return;
+        if (!(await library.confirmDiscard())) return;
         setDeckInfo({ name, savedId: null });
         loadDeck(parsed);
     }

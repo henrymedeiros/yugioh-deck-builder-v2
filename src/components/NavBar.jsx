@@ -53,12 +53,12 @@ function NavBar() {
     const latestRef = useRef(null);
     latestRef.current = { loadDeck, library, setDeckInfo };
     useEffect(() => {
-        const onHashChange = () => {
+        const onHashChange = async () => {
             const shared = readShareHash(window.location.hash);
             if (!shared) return;
             window.history.replaceState(null, "", window.location.pathname + window.location.search);
             const { loadDeck, library, setDeckInfo } = latestRef.current;
-            if (!library.confirmDiscard()) return;
+            if (!(await library.confirmDiscard())) return;
             setDeckInfo({ name: shared.name, savedId: null });
             loadDeck(shared.ids);
         };

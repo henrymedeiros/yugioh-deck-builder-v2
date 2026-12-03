@@ -8,6 +8,7 @@ import { deckStore } from "../lib/storage.js";
 import { readShareHash } from "../lib/share.js";
 import { useLoadDeck } from "./useLoadDeck.js";
 import { useI18n } from "../i18n/useI18n.js";
+import { confirmDialog } from "../components/ui/ConfirmDialog.jsx";
 
 const hasMissing = (missing) => ZONES.some((zone) => missing[zone].length > 0);
 const validFormat = (format) => (format in FORMATS ? format : DEFAULT_FORMAT);
@@ -40,13 +41,20 @@ export function useDeckLibrary() {
         toast.success(t("library.saved", { name }));
     }
 
-    function confirmDiscard() {
-        return !hasUnsavedChanges() || window.confirm(t("library.discard"));
+    /** Resolves to true when there is nothing to lose or the user agrees to discard it. */
+    async function confirmDiscard() {
+        if (!hasUnsavedChanges()) return true;
+        return confirmDialog({
+            title: t("library.discardTitle"),
+            message: t("library.discard"),
+            confirmLabel: t("library.discardButton"),
+            danger: true,
+        });
     }
 
-    function open(id) {
+    async function open(id) {
         const saved = deckStore.getDeck(id);
-        if (!saved || !confirmDiscard()) return false;
+        if (!saved || !(await confirmDiscard())) return false;
         setFormat(validFormat(saved.format));
         setDeckInfo({ name: saved.name, savedId: saved.id });
         if (hasMissing(saved.missing)) loadDeck(saved.ids);
@@ -54,16 +62,23 @@ export function useDeckLibrary() {
         return true;
     }
 
-    function remove(id) {
+    async function remove(id) {
         const saved = decks.find((d) => d.id === id);
-        if (!saved || !window.confirm(t("library.delete", { name: saved.name }))) return;
+        if (!saved) return;
+        const confirmed = await confirmDialog({
+            title: t("library.deleteTitle"),
+            message: t("library.delete", { name: saved.name }),
+            confirmLabel: t("library.deleteButton"),
+            danger: true,
+        });
+        if (!confirmed) return;
         deckStore.deleteDeck(id);
         if (deckInfo.savedId === id) setDeckInfo((info) => ({ ...info, savedId: null }));
         refresh();
     }
 
-    function startNew() {
-        if (!confirmDiscard()) return;
+    async function startNew() {
+        if (!(await confirmDiscard())) return;
         clearDeck();
         setDeckInfo({ name: "", savedId: null });
     }

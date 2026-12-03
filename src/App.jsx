@@ -7,6 +7,7 @@ import Decks from "./components/Decks.jsx";
 import NavBar from "./components/NavBar.jsx";
 import { SearchProvider } from "./contexts/SearchContext.jsx";
 import Toasts from "./components/ui/Toasts.jsx";
+import ConfirmHost from "./components/ui/ConfirmDialog.jsx";
 
 import { BrowserRouter as Router } from "react-router-dom";
 
@@ -22,6 +23,7 @@ function App() {
         <Router>
             <div className="app">
                 <Toasts />
+                <ConfirmHost />
                 <NavBar></NavBar>
                 <div className="appSections">
                     <CardInfo></CardInfo>

@@ -31,8 +31,8 @@ export default function MyDecksModal({ open, onClose, library, currentId }) {
                             <div className="saved-deck-actions">
                                 <button
                                     className="btn btn-outline"
-                                    onClick={() => {
-                                        if (library.open(saved.id)) onClose();
+                                    onClick={async () => {
+                                        if (await library.open(saved.id)) onClose();
                                     }}
                                 >
                                     {t("library.open")}
