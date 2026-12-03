@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import AreaTitle from "./AreaTitle.jsx";
 import Card from "./Card.jsx";
-import DeckStats from "./DeckStats.jsx";
+import DeckStats, { DeckBar, ZoneCount } from "./DeckStats.jsx";
 import { useDecksContext } from "../contexts/DecksContext.jsx";
 import { useI18n } from "../i18n/useI18n.js";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
@@ -43,8 +42,17 @@ function gridStyle(singleRow, columns, rows, count) {
 /** Where a card moved with S / right-click goes: to the side deck and back. */
 const swapZone = (zone, card) => (zone === "side" ? zoneFor(card) : "side");
 
-/** `header` replaces the zone's title bar (used by the Extra/Side tabs). */
-export default function DeckZone({ zone, header }) {
+/** Empty positions drawn as hairline slots: up to 40 (or 60) in the Main Deck, 10 in a row. */
+function slotCount(count, columns, rows) {
+    if (rows === 1) return Math.max(0, ROW_FIT - count);
+    return Math.max(0, columns * rows - count);
+}
+
+/**
+ * `header` replaces the zone's title (used by the Extra/Side tabs).
+ * `overlay` is drawn centered over the cards (the empty deck message).
+ */
+export default function DeckZone({ zone, header, overlay }) {
     const { deck, addCard, removeCard, moveCard } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
     const { format } = useFormat();
@@ -115,7 +123,7 @@ export default function DeckZone({ zone, header }) {
     return (
         <section
             id={`${zone}-deck`}
-            className={`area deck-zone ${dropClass}`}
+            className={`deck-zone ${dropClass}`}
             aria-label={zoneName}
             onDragOver={onDragOver}
             onDragLeave={(e) => {
@@ -124,44 +132,55 @@ export default function DeckZone({ zone, header }) {
             onDrop={onDrop}
         >
             {header ?? (
-                <AreaTitle title={zoneName} areaCardCount={`${cards.length}/${ZONE_LIMITS[zone].max}`}>
-                    <DeckStats deck={cards} />
-                </AreaTitle>
-            )}
-            <div
-                className={`deck-grid ${singleRow ? "deck-grid--row" : ""}`}
-                role="list"
-                aria-describedby="deck-card-help"
-                style={gridStyle(singleRow, columns, rows, cards.length)}
-            >
-                {cards.map((card, index) => (
-                    <div
-                        key={`${card.id}-${index}`}
-                        role="listitem"
-                        className={`card ${drop?.index === index ? "drop-before" : ""}`}
-                        data-index={index}
-                        draggable
-                        aria-label={t("deck.cardLabel", { card: cardLabel(card, format, t), position: index + 1, total: cards.length })}
-                        aria-describedby="deck-card-help"
-                        title={t("deck.cardTitle")}
-                        {...roving.itemProps(index, () => setSelectedCard(card))}
-                        onKeyDown={(e) => onKeyDown(e, index, card)}
-                        onClick={() => removeCard(zone, index)}
-                        onContextMenu={(e) => {
-                            e.preventDefault();
-                            moveCard(zone, index, swapZone(zone, card));
-                        }}
-                        onMouseOver={() => setSelectedCard(card)}
-                        onDragStart={(e) => {
-                            startDrag({ source: "deck", zone, index, card });
-                            e.dataTransfer.effectAllowed = "move";
-                            e.dataTransfer.setData("text/plain", card.name);
-                        }}
-                        onDragEnd={endDrag}
-                    >
-                        <Card cardData={card} />
+                <>
+                    <div className="zone-head">
+                        <h2 className="zone-title">{zoneName}</h2>
+                        <ZoneCount count={cards.length} max={ZONE_LIMITS[zone].max} />
+                        <DeckStats deck={cards} zone={zone} />
                     </div>
-                ))}
+                    {zone === "main" && <DeckBar deck={cards} />}
+                </>
+            )}
+            <div className="deck-grid-wrap">
+                <div
+                    className={`deck-grid ${singleRow ? "deck-grid--row" : ""}`}
+                    role="list"
+                    aria-describedby="deck-card-help"
+                    style={gridStyle(singleRow, columns, rows, cards.length)}
+                >
+                    {cards.map((card, index) => (
+                        <div
+                            key={`${card.id}-${index}`}
+                            role="listitem"
+                            className={`card ${drop?.index === index ? "drop-before" : ""}`}
+                            data-index={index}
+                            draggable
+                            aria-label={t("deck.cardLabel", { card: cardLabel(card, format, t), position: index + 1, total: cards.length })}
+                            aria-describedby="deck-card-help"
+                            title={t("deck.cardTitle")}
+                            {...roving.itemProps(index, () => setSelectedCard(card))}
+                            onKeyDown={(e) => onKeyDown(e, index, card)}
+                            onClick={() => removeCard(zone, index)}
+                            onContextMenu={(e) => {
+                                e.preventDefault();
+                                moveCard(zone, index, swapZone(zone, card));
+                            }}
+                            onMouseOver={() => setSelectedCard(card)}
+                            onDragStart={(e) => {
+                                startDrag({ source: "deck", zone, index, card });
+                                e.dataTransfer.effectAllowed = "move";
+                                e.dataTransfer.setData("text/plain", card.name);
+                            }}
+                            onDragEnd={endDrag}
+                        >
+                            <Card cardData={card} />
+                        </div>
+                    ))}
+                    {Array.from({ length: slotCount(cards.length, columns, rows) }, (_, i) => (
+                        <div key={`slot-${i}`} className="slot" aria-hidden="true" />
+                    ))}
+                </div>
+                {overlay && <div className="deck-overlay">{overlay}</div>}
             </div>
         </section>
     );

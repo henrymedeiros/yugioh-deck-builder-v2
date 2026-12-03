@@ -5,9 +5,10 @@ import { FORMATS } from "../lib/banlist.js";
 import { sortDeck } from "../lib/sort.js";
 import { usePreferences } from "../contexts/PreferencesContext.jsx";
 import { deckPrice, formatMoney, VENDORS } from "../lib/prices.js";
-import { ZONES } from "../lib/deckRules.js";
+import { ZONE_LIMITS, ZONES } from "../lib/deckRules.js";
 import { useI18n } from "../i18n/useI18n.js";
 import PricesModal from "./PricesModal.jsx";
+import RingIcon from "./ui/RingIcon.jsx";
 
 const LIMIT_STATUS = { 1: "Limited", 2: "Semi-Limited" };
 
@@ -30,20 +31,17 @@ export function issueMessage(issue, format, t) {
     }
 }
 
-function FormatSelect() {
+function FormatPicker() {
     const { format, setFormat } = useFormat();
     const { t } = useI18n();
     return (
-        <label className="format-select">
-            {t("status.format")}{" "}
-            <select value={format} onChange={(e) => setFormat(e.target.value)}>
-                {Object.entries(FORMATS).map(([key, { label }]) => (
-                    <option key={key} value={key}>
-                        {label}
-                    </option>
-                ))}
-            </select>
-        </label>
+        <div className="segmented-control" role="group" aria-label={t("status.formatGroup")}>
+            {Object.entries(FORMATS).map(([key, { label }]) => (
+                <button key={key} type="button" aria-pressed={key === format} onClick={() => setFormat(key)}>
+                    {label}
+                </button>
+            ))}
+        </div>
     );
 }
 
@@ -54,15 +52,28 @@ function StatusText() {
     const formatLabel = FORMATS[format].label;
     const isEmpty = deck.main.length + deck.extra.length + deck.side.length === 0;
 
-    if (isEmpty) return <span className="text-white/60">{t("status.empty")}</span>;
-    if (issues.length === 0) {
-        return <span className="text-emerald-400">{t("status.legal", { format: formatLabel })}</span>;
+    if (isEmpty) {
+        const missing = ZONE_LIMITS.main.min;
+        return <span className="status-note">{t("status.needs", { count: missing })}</span>;
     }
+    if (issues.length === 0) {
+        return (
+            <span className="status-line">
+                <RingIcon kind="check" />
+                {t("status.legal", { format: formatLabel })}
+            </span>
+        );
+    }
+    const count = issues.length === 1 ? t("status.problemIn", { format: formatLabel }) : t("status.problemsIn", { count: issues.length, format: formatLabel });
     return (
         <details className="deck-issues">
-            <summary className="text-amber-400 cursor-pointer">
-                {issues.length === 1 ? t("status.problem") : t("status.problems", { count: issues.length })}
-                <span className="first-issue">: {issueMessage(issues[0], formatLabel, t)}</span>
+            <summary className="status-line">
+                <RingIcon kind="alert" />
+                <span className="issues-count">{count}</span>
+                <span className="first-issue">{issueMessage(issues[0], formatLabel, t)}</span>
+                <svg className="chevron" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+                    <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
             </summary>
             <ul>
                 {issues.map((issue, i) => (
@@ -82,7 +93,7 @@ function PriceButton() {
     return (
         <>
             <button
-                className="sort-button"
+                className="btn btn-outline btn-sm num"
                 onClick={() => setOpen(true)}
                 title={t("status.priceTitle", { vendor: VENDORS[vendor].label })}
             >
@@ -98,8 +109,15 @@ function SortButton() {
     const { deck, setDeck } = useDecksContext();
     const { t } = useI18n();
     return (
-        <button className="sort-button" onClick={() => setDeck(sortDeck(deck))} title={t("status.sortTitle")}>
-            {t("status.sort")}
+        <button
+            className="btn btn-outline btn-sm btn-icon"
+            onClick={() => setDeck(sortDeck(deck))}
+            aria-label={t("status.sort")}
+            title={t("status.sortTitle")}
+        >
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                <path d="M4 2v10M1.5 9.5L4 12l2.5-2.5M10 12V2M7.5 4.5L10 2l2.5 2.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
         </button>
     );
 }
@@ -108,12 +126,14 @@ function SortButton() {
 export default function DeckStatus() {
     return (
         <div className="deck-status">
-            <FormatSelect />
-            <div role="status" className="min-w-0 flex-1">
+            <FormatPicker />
+            <div role="status" className="deck-status-text">
                 <StatusText />
             </div>
-            <PriceButton />
-            <SortButton />
+            <div className="deck-status-actions">
+                <PriceButton />
+                <SortButton />
+            </div>
         </div>
     );
 }

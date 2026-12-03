@@ -45,7 +45,7 @@ export default function Menu({ label, items, className = "" }) {
         <div className={`menu ${className}`} ref={rootRef}>
             <button
                 ref={buttonRef}
-                className="nav-button"
+                className="btn btn-ghost btn-menu"
                 aria-haspopup="menu"
                 aria-expanded={open}
                 aria-controls={menuId}
@@ -57,7 +57,10 @@ export default function Menu({ label, items, className = "" }) {
                     }
                 }}
             >
-                {label} ▾
+                {label}
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+                    <path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
             </button>
             {open && (
                 <ul className="menu-list" role="menu" id={menuId} onKeyDown={onMenuKeyDown}>

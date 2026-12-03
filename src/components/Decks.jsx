@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import DeckZone from "./DeckZone.jsx";
 import DeckStatus from "./DeckStatus.jsx";
-import DeckStats from "./DeckStats.jsx";
+import DeckStats, { ZoneCount } from "./DeckStats.jsx";
 import { useDecksContext } from "../contexts/DecksContext.jsx";
+import { useDeckFiles } from "../hooks/useDeckFiles.js";
 import { useI18n } from "../i18n/useI18n.js";
 import { ZONE_LIMITS } from "../lib/deckRules.js";
 import { getDrag } from "../utils/dragState.js";
@@ -14,23 +15,41 @@ function ZoneTabs({ active, onChange }) {
     const { deck } = useDecksContext();
     const { t } = useI18n();
     return (
-        <div className="area-title zone-tabs">
-            <div className="flex h-full">
-                {TABS.map((zone) => (
-                    <button
-                        key={zone}
-                        type="button"
-                        className="zone-tab"
-                        aria-pressed={zone === active}
-                        onClick={() => onChange(zone)}
-                        // Hovering a tab while dragging opens it, so cards can be dropped there.
-                        onDragEnter={() => getDrag() && onChange(zone)}
-                    >
-                        {t(`zone.${zone}`)} [{deck[zone].length}/{ZONE_LIMITS[zone].max}]
-                    </button>
-                ))}
+        <div className="zone-tabs">
+            {TABS.map((zone) => (
+                <button
+                    key={zone}
+                    type="button"
+                    className="zone-tab"
+                    aria-pressed={zone === active}
+                    onClick={() => onChange(zone)}
+                    // Hovering a tab while dragging opens it, so cards can be dropped there.
+                    onDragEnter={() => getDrag() && onChange(zone)}
+                >
+                    {t(`zone.${zone}`)} <ZoneCount count={deck[zone].length} max={ZONE_LIMITS[zone].max} />
+                </button>
+            ))}
+            <DeckStats deck={deck[active]} zone={active} />
+        </div>
+    );
+}
+
+/** Shown over the empty Main Deck slots. */
+function EmptyDeck() {
+    const { t } = useI18n();
+    const files = useDeckFiles();
+    return (
+        <div className="empty-deck">
+            <h3>{t("empty.title")}</h3>
+            <p>{t("empty.body")}</p>
+            <div className="empty-deck-actions">
+                <button className="btn btn-primary" onClick={files.importYdk} disabled={files.loading}>
+                    {t("file.importYdk")}
+                </button>
+                <button className="btn btn-outline" onClick={files.loadDemoDeck} disabled={files.loading}>
+                    {t("tools.demo")}
+                </button>
             </div>
-            <DeckStats deck={deck[active]} />
         </div>
     );
 }
@@ -43,12 +62,13 @@ function Decks() {
     const { deck } = useDecksContext();
     const [tab, setTab] = useState("extra");
     const ratio = deck.main.length > 40 ? WIDTH_PER_HEIGHT.large : WIDTH_PER_HEIGHT.regular;
+    const isEmpty = deck.main.length + deck.extra.length + deck.side.length === 0;
     return (
-        <div className="decks" style={{ "--deck-ratio": ratio }}>
+        <main className="decks" style={{ "--deck-ratio": ratio }}>
             <DeckStatus />
-            <DeckZone zone="main" />
+            <DeckZone zone="main" overlay={isEmpty && <EmptyDeck />} />
             <DeckZone zone={tab} header={<ZoneTabs active={tab} onChange={setTab} />} />
-        </div>
+        </main>
     );
 }
 

@@ -1,18 +1,29 @@
+// ---------------------------------------------------------------------------
+// Black, white and hairlines. Color only where it means something: card frame
+// colors in counts and the deck bar, red and yellow for the banlist.
+// One family (Archivo); its width carries the hierarchy: 125% brand,
+// 112% headings, 100% text, 75% numbers.
+// ---------------------------------------------------------------------------
 
+$bg: #000;
+$ink: #fff;
+$text-soft: #e5e5e5;
+$mute: #a3a3a3;
+$faint: #737373;
+$line: #262626;
+$line-strong: #404040;
+$raised: #141414;
+$red: #e10600;
 
-$margin-between-sections: 14px;
-$nav-height: 65px;
-$footer-height: 35px;
-$app-sections-font-size: 15px;
+$footer-height: 36px;
 
-$area-title-height: 36px;
+*{
+    font-family: 'Archivo', sans-serif;
+}
 
-
-$bg-color: #000;
-$text-color: #fff;
-$btn-color: #fff;
-$border-color: #f2f2f2;
-$links-color: #eb4034;
+html{
+    background-color: $bg;
+}
 
 .app{
     height: 100vh;
@@ -20,161 +31,624 @@ $links-color: #eb4034;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 0px 20px 0px 20px;
-    background-color: $bg-color;
-    color: $text-color
-    
+    background-color: $bg;
+    color: $ink;
+    font-size: 14px;
+    line-height: 1.45;
 }
 
-*{
-    font-family: 'Noto Sans JP', sans-serif;
-    //font-family: 'ITC Stone';
+::selection{
+    background-color: $ink;
+    color: $bg;
+}
+
+:focus-visible{
+    outline: 2px solid $ink;
+    outline-offset: 2px;
 }
 
 input:focus:not(:focus-visible), select:focus:not(:focus-visible){
     outline: none;
 }
 
-#appNavbar{
-    min-height: $nav-height;
-    button{
-        cursor: pointer;
+// Numbers: narrow, tabular, so counts and stats line up.
+.num{
+    font-stretch: 75%;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+select{
+    cursor: pointer;
+    option, optgroup{
+        background-color: $raised;
+        color: $ink;
     }
-    font-size: 15px;
+}
+
+// ---------------------------------------------------------------------------
+// Buttons. Save is the only filled button; the rest are text until hovered.
+// ---------------------------------------------------------------------------
+.btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    color: $ink;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    &:hover{
+        background-color: $raised;
+    }
+    &:disabled{
+        color: $faint;
+        background-color: transparent;
+        cursor: default;
+    }
+}
+
+.btn-primary{
+    padding: 0 16px;
+    background-color: $ink;
+    color: $bg;
+    font-weight: 600;
+    &:hover{
+        background-color: #d4d4d4;
+    }
+    &:disabled{
+        background-color: $line-strong;
+        color: $mute;
+    }
+}
+
+.btn-outline{
+    border: 1px solid $line-strong;
+    &:hover{
+        border-color: $faint;
+    }
+}
+
+.btn-sm{
+    height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.btn-icon{
+    width: 32px;
+    padding: 0;
+}
+
+.btn-menu{
+    padding-right: 10px;
+    &[aria-expanded="true"]{
+        background-color: $raised;
+    }
+}
+
+.danger-button{
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid $red;
+    color: $ink;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    &:hover{
+        background-color: $red;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Header
+// ---------------------------------------------------------------------------
+#appNavbar{
     position: relative;
     z-index: 10;
-}
-
-footer{
-    min-height: $footer-height;
-    line-height: $footer-height;
-}
-
-.app-footer{
     display: flex;
-    justify-content: center;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 24px;
-    .language-select select{
-        background-color: #000;
-        color: #fff;
-        border: 1px solid #555;
-        line-height: normal;
+    gap: 12px 32px;
+    min-height: 64px;
+    padding: 0 24px;
+    border-bottom: 1px solid $line;
+}
+
+.brand{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    span{
+        font-size: 15px;
+        font-weight: 700;
+        font-stretch: 125%;
+        letter-spacing: 0.01em;
     }
 }
 
-// A size container, so the deck column can size itself from the available height.
+.deck-name{
+    flex: 1 1 200px;
+    max-width: 420px;
+    min-width: 120px;
+    padding: 8px 0;
+    background: transparent;
+    border-bottom: 1px solid $line;
+    font-size: 16px;
+    font-weight: 500;
+    transition: border-color 0.15s;
+    &:hover{
+        border-bottom-color: $line-strong;
+    }
+    &:focus{
+        border-bottom-color: $ink;
+    }
+    &::placeholder{
+        color: $faint;
+    }
+}
+
+.nav-actions{
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.nav-divider{
+    width: 1px;
+    height: 20px;
+    margin: 0 8px;
+    background-color: $line;
+}
+
+.menu{
+    position: relative;
+    .menu-list{
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 30;
+        min-width: 240px;
+        padding: 6px 0;
+        background-color: $raised;
+        box-shadow: 0 0 0 1px $line, 0 16px 40px rgba(0, 0, 0, 0.8);
+        button{
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 9px 14px;
+            white-space: nowrap;
+            cursor: pointer;
+            &:hover, &:focus{
+                background-color: $line;
+                outline: none;
+            }
+            &:disabled{
+                color: $faint;
+                background-color: transparent;
+                cursor: default;
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Three columns separated by hairlines. A size container, so the deck column
+// can size itself from the available height.
+// ---------------------------------------------------------------------------
 .appSections{
     flex: 1;
     min-height: 0;
     width: 100%;
     display: flex;
-    font-size: $app-sections-font-size;
     container-type: size;
 }
 
+// Selected card
 .cardInfo{
-    max-height: 100%;
-    overflow: auto;
     flex: 21 1 0;
     min-width: 0;
-    margin-right: $margin-between-sections;
+    max-height: 100%;
+    overflow: auto;
+    padding: 24px;
+    border-right: 1px solid $line;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    .card-art{
+        width: 100%;
+        max-width: 340px;
+        aspect-ratio: 421 / 614;
+        align-self: center;
+    }
+    .card-title{
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        h2{
+            font-size: 20px;
+            line-height: 1.2;
+            font-weight: 700;
+            font-stretch: 112%;
+            text-wrap: balance;
+        }
+        p{
+            color: $mute;
+        }
+    }
+    .card-stats{
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1px solid $line;
+        border-bottom: 1px solid $line;
+        > div{
+            padding: 10px 0;
+            min-width: 0;
+        }
+        dt{
+            color: $mute;
+            font-size: 12px;
+        }
+        dd{
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
+    }
+    .card-desc{
+        color: $text-soft;
+        line-height: 1.6;
+        p + p{
+            margin-top: 0.5em;
+        }
+    }
+    .card-foot{
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid $line;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .card-ban{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        .ban-icon{
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+    }
+    .card-id{
+        color: $faint;
+        font-size: 12px;
+    }
 }
 
-// $deck-fixed-height: status bar, zone titles, borders and gaps (everything but cards).
-$deck-fixed-height: 124px;
+.card-info--empty{
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+    color: $mute;
+    svg{
+        color: $line-strong;
+    }
+    p{
+        max-width: 30ch;
+    }
+}
+
+// Status bar + main zone header + bar + tabs, plus paddings and gaps:
+// everything in the deck column but the cards.
+$deck-fixed-height: 206px;
 
 // As wide as the cards can be while all of them fit the height (no scroll);
 // the side panels share whatever width is left.
 .decks{
     height: 100%;
-    width: min(60%, calc((100cqh - #{$deck-fixed-height}) * var(--deck-ratio) + 2px));
+    width: min(60%, calc((100cqh - #{$deck-fixed-height}) * var(--deck-ratio) + 48px));
     flex-shrink: 0;
+    padding: 16px 24px 24px;
     display: flex;
     flex-direction: column;
-    gap: $margin-between-sections;
+    gap: 16px;
     overflow-y: auto;
     > *{
         flex-shrink: 0;
     }
 }
 
+// Format picker, legality, price and sort.
 .deck-status{
     position: relative;
+    z-index: 5;
     display: flex;
-    align-items: flex-start;
-    gap: 16px;
+    align-items: center;
+    gap: 12px 20px;
+    min-height: 32px;
     font-size: 13px;
-    line-height: 22px;
-    margin-bottom: -6px;
-    select{
-        background-color: $btn-color;
-        color: $bg-color;
-        padding: 0 4px;
+    .deck-status-text{
+        flex: 1;
+        min-width: 0;
     }
-    .sort-button{
+    .deck-status-actions{
+        display: flex;
+        gap: 4px;
         flex-shrink: 0;
-        padding: 0 8px;
-        border: 1px solid $border-color;
-        cursor: pointer;
-        &:hover{
-            background-color: #333;
+    }
+    .status-note{
+        color: $mute;
+    }
+    .status-line{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        svg{
+            flex-shrink: 0;
         }
     }
     .deck-issues{
         min-width: 0;
-        &[open] .first-issue{
-            display: none;
-        }
         summary{
+            cursor: pointer;
+            list-style: none;
+            &::-webkit-details-marker{
+                display: none;
+            }
+            &:hover .issues-count{
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+        }
+        .issues-count{
+            flex-shrink: 0;
+            font-weight: 600;
+        }
+        .first-issue{
+            min-width: 0;
+            color: $mute;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .chevron{
+            transition: transform 0.15s;
+        }
+        &[open]{
+            .first-issue{
+                visibility: hidden;
+            }
+            .chevron{
+                transform: rotate(180deg);
+            }
+        }
         ul{
             position: absolute;
             z-index: 20;
-            background-color: #111;
-            border: 1px solid $border-color;
-            list-style: disc;
-            padding: 8px 12px 8px 28px;
-            margin-top: 4px;
+            left: 0;
+            right: 0;
+            max-width: 560px;
+            margin-top: 8px;
+            background-color: $raised;
+            box-shadow: 0 0 0 1px $line, 0 16px 40px rgba(0, 0, 0, 0.8);
+            font-size: 14px;
+            li{
+                padding: 10px 14px;
+                & + li{
+                    border-top: 1px solid $line;
+                }
+            }
         }
     }
 }
 
-.cardsSearch{
-    flex: 24 1 0;
-    min-width: 0;
-    height: 100%;
+.segmented-control{
     display: flex;
-    flex-direction: column;
-    margin-left: $margin-between-sections;
-
+    flex-shrink: 0;
+    border: 1px solid $line;
+    button{
+        height: 30px;
+        padding: 0 12px;
+        color: $mute;
+        font-size: 13px;
+        cursor: pointer;
+        transition: color 0.15s, background-color 0.15s;
+        &:hover{
+            color: $ink;
+        }
+        &[aria-pressed="true"]{
+            background-color: $ink;
+            color: $bg;
+            font-weight: 600;
+        }
+    }
 }
 
-.area{
-    border: 1px solid $border-color;
-}
-
+// Zones
 .deck-zone{
     display: flex;
     flex-direction: column;
+    gap: 10px;
+    outline: 1px solid transparent;
+    outline-offset: 6px;
+    transition: outline-color 0.15s;
+    // Allowed drop: a white outline; not allowed: red. The toast says why on release.
+    &.drop-ok{
+        outline-color: $ink;
+    }
+    &.drop-invalid{
+        outline-color: $red;
+    }
+}
+
+.zone-head{
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    min-width: 0;
+    height: 22px;
+}
+
+.zone-title{
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 700;
+    font-stretch: 112%;
+}
+
+.zone-count{
+    flex-shrink: 0;
+    font-size: 15px;
+    .zone-count-max{
+        color: $faint;
+    }
+}
+
+.deck-stats{
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    overflow: hidden;
+    color: $mute;
+    font-size: 13px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    .deck-stat{
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .swatch{
+        width: 8px;
+        height: 8px;
+        flex-shrink: 0;
+    }
+    .deck-price{
+        color: $ink;
+        font-size: 14px;
+    }
+}
+
+// The deck bar: 0-60 track, colored by card group, white tick at 40.
+.deck-bar{
+    position: relative;
+    height: 18px;
+    > span{
+        position: absolute;
+    }
+    .deck-bar-track{
+        left: 0;
+        right: 0;
+        top: 8px;
+        height: 2px;
+        background-color: $line;
+    }
+    .deck-bar-fill{
+        top: 6px;
+        height: 6px;
+        transition: left 0.2s ease-out, width 0.2s ease-out;
+    }
+    .deck-bar-tick, .deck-bar-end{
+        top: 0;
+        width: 1px;
+        height: 18px;
+    }
+    .deck-bar-tick{
+        background-color: $ink;
+    }
+    .deck-bar-end{
+        right: 0;
+        background-color: $faint;
+    }
+}
+
+// Extra / Side tabs
+.zone-tabs{
+    display: flex;
+    align-items: flex-end;
+    height: 31px;
+    border-bottom: 1px solid $line;
+    .zone-tab{
+        flex-shrink: 0;
+        margin-right: 24px;
+        margin-bottom: -1px;
+        padding: 0 0 8px;
+        border-bottom: 2px solid transparent;
+        color: $mute;
+        font-size: 15px;
+        font-weight: 500;
+        font-stretch: 112%;
+        cursor: pointer;
+        transition: color 0.15s;
+        .zone-count{
+            font-weight: 600;
+        }
+        &:hover{
+            color: $ink;
+        }
+        &[aria-pressed="true"]{
+            color: $ink;
+            font-weight: 700;
+            border-bottom-color: $ink;
+        }
+    }
+    .deck-stats{
+        padding-bottom: 8px;
+    }
 }
 
 // Columns and height come from gridStyle() in DeckZone.jsx.
+.deck-grid-wrap{
+    position: relative;
+}
+
 .deck-grid{
     display: grid;
     align-content: start;
     overflow: hidden;
     .card{
+        position: relative;
         min-width: 0;
         cursor: pointer;
+        &:hover{
+            z-index: 1;
+            outline: 2px solid $ink;
+            outline-offset: -1px;
+        }
+        &:focus-visible{
+            z-index: 1;
+            outline-offset: -2px;
+        }
+        // Where a dragged card lands.
+        &.drop-before::before{
+            content: "";
+            position: absolute;
+            z-index: 2;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 3px;
+            background-color: $ink;
+        }
     }
     .cardItem, .cardItem img{
         display: block;
         width: 100%;
         max-width: none;
+    }
+    // Empty positions, so the deck's shape is visible before it's full.
+    .slot{
+        aspect-ratio: 421 / 614;
+        box-shadow: inset 0 0 0 1px #1a1a1a;
     }
 }
 
@@ -182,52 +656,12 @@ $deck-fixed-height: 124px;
 .deck-grid--row{
     display: flex;
     align-items: flex-start;
-    .card{
+    .card, .slot{
         flex: 0 0 var(--row-card-w);
-        position: relative;
     }
     .card + .card{
         margin-left: var(--overlap);
     }
-    .card:hover, .card:focus-visible{
-        z-index: 1;
-    }
-}
-
-.zone-tabs{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-right: 10px;
-    .zone-tab{
-        padding: 0 12px;
-        height: 100%;
-        cursor: pointer;
-        opacity: 0.6;
-        border-bottom: 2px solid transparent;
-        &:hover{
-            opacity: 0.85;
-        }
-        &[aria-pressed="true"]{
-            opacity: 1;
-            border-bottom-color: $btn-color;
-        }
-    }
-}
-
-.nav-button{
-    background-color: $btn-color;
-    color: $bg-color;
-    padding: 4px 8px;
-    &:disabled{
-        opacity: 0.6;
-        cursor: wait;
-    }
-}
-
-.Search{
-    grid-area: search;
-
 }
 
 .cardItem{
@@ -238,128 +672,6 @@ $deck-fixed-height: 124px;
         aspect-ratio: 421 / 614;
     }
 }
-
-
-
-.area-title{
-    height: $area-title-height;
-    border-bottom: 1px solid $border-color;
-}
-
-.hover-link{
-    cursor: pointer;
-    position: relative;
-    color: $links-color
-}
-
-.hover-link::after{
-    content: '';
-    position: absolute;
-    width: 0; 
-    height: 1px;
-    left: 0;
-    bottom: 0;
-    background-color: #fff;
-    transition: width 0.3s;
-}
-
-.hover-link:hover:after{
-    width: 100%;
-}
-
-
-.Search{
-    position: relative;
-    margin: 8px;
-    font-size: 13px;
-    select, input{
-        background-color: #111;
-        color: $text-color;
-        border: 1px solid #555;
-        padding: 2px 4px;
-        min-width: 0;
-    }
-    .searchBar{
-        display: flex;
-        align-items: stretch;
-        border: 1px solid $border-color;
-        font-size: 15px;
-        .search-mode{
-            border: none;
-            border-right: 1px solid #555;
-            flex-shrink: 0;
-        }
-        input{
-            flex: 1;
-            border: none;
-            padding: 8px;
-        }
-        input::placeholder{
-            color: $text-color;
-            opacity: 0.6;
-        }
-        .clearSearch{
-            flex-shrink: 0;
-            padding: 0 10px;
-            cursor: pointer;
-        }
-    }
-    .search-toolbar{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 8px;
-        .filters-toggle{
-            cursor: pointer;
-            padding: 2px 8px;
-            border: 1px solid $border-color;
-            &:hover{ background-color: #333; }
-        }
-    }
-    .search-filters{
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px 10px;
-        margin-top: 8px;
-        padding: 8px;
-        border: 1px solid #333;
-        .filter-field{
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            min-width: 0;
-            > span, > label{
-                opacity: 0.8;
-            }
-        }
-        .comparison{
-            display: flex;
-            gap: 4px;
-            select{ flex-shrink: 0; }
-            input{ flex: 1; width: 100%; }
-        }
-        .legal-filter{
-            grid-column: 1 / -1;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .clear-filters{
-            grid-column: 1 / -1;
-            justify-self: end;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-    }
-}
-
-.CardsList{
-    margin: 8px;
-    overflow: auto;
-    flex: 1;
-    min-height: 0;
-}
-
 
 // Scales with the card: about a third of its width, never smaller than 14px.
 .ban-badge{
@@ -377,111 +689,436 @@ $deck-fixed-height: 124px;
     }
 }
 
-.deck-name{
-    flex: 1;
-    max-width: 360px;
-    min-width: 120px;
-    padding: 4px 8px;
-    border: 1px solid transparent;
-    border-bottom-color: $border-color;
-    font-size: 16px;
-    &:hover, &:focus{
-        border-color: $border-color;
+// Empty deck message over the slots.
+.deck-overlay{
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    pointer-events: none;
+}
+
+.empty-deck{
+    pointer-events: auto;
+    max-width: 420px;
+    padding: 28px 32px;
+    background-color: $bg;
+    box-shadow: 0 0 0 1px $line;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    h3{
+        font-size: 22px;
+        line-height: 1.2;
+        font-weight: 700;
+        font-stretch: 112%;
     }
-    &::placeholder{
-        color: $text-color;
-        opacity: 0.5;
+    p{
+        color: $mute;
+    }
+    .empty-deck-actions{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 4px;
     }
 }
 
-.danger-button{
-    border: 1px solid #d62828;
-    color: #ff6b6b;
-    padding: 4px 8px;
-    cursor: pointer;
-    &:hover{
-        background-color: #d62828;
-        color: #fff;
+// ---------------------------------------------------------------------------
+// Card search
+// ---------------------------------------------------------------------------
+.cardsSearch{
+    flex: 24 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid $line;
+    transition: box-shadow 0.15s;
+    // A deck card dragged here is removed.
+    &.drop-remove{
+        box-shadow: inset 0 0 0 1px $red;
     }
 }
 
-.menu{
+.Search{
     position: relative;
-    .menu-list{
-        position: absolute;
-        right: 0;
-        top: calc(100% + 4px);
-        z-index: 30;
-        min-width: 200px;
-        background-color: #111;
-        border: 1px solid $border-color;
-        padding: 4px 0;
-        button{
-            display: block;
-            width: 100%;
-            text-align: left;
-            padding: 6px 12px;
-            white-space: nowrap;
-            cursor: pointer;
-            &:hover, &:focus{
-                background-color: #333;
-                outline: none;
+    padding: 16px;
+    border-bottom: 1px solid $line;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+
+    .searchBar{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 4px 0 12px;
+        border: 1px solid $line-strong;
+        transition: border-color 0.15s;
+        &:hover{
+            border-color: $faint;
+        }
+        &:focus-within{
+            border-color: $ink;
+        }
+        > svg{
+            flex-shrink: 0;
+        }
+        input{
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            background: transparent;
+            font-size: 15px;
+            &::placeholder{
+                color: $faint;
             }
-            &:disabled{
-                opacity: 0.5;
-                cursor: default;
+        }
+        .clearSearch{
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            color: $mute;
+            cursor: pointer;
+            &:hover{
+                color: $ink;
+                background-color: $raised;
+            }
+        }
+        .search-count{
+            flex-shrink: 0;
+            color: $faint;
+            font-size: 12px;
+        }
+        .search-mode{
+            flex-shrink: 0;
+            height: 28px;
+            padding: 0 4px 0 8px;
+            background: transparent;
+            border-left: 1px solid $line;
+            color: $mute;
+            font-size: 12px;
+            &:hover{
+                color: $ink;
+            }
+        }
+    }
+
+    .search-toolbar{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    .kind-chips{
+        display: flex;
+        gap: 6px;
+    }
+    .chip{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid $line;
+        font-size: 12px;
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+        &:hover{
+            border-color: $faint;
+        }
+        &[aria-pressed="true"]{
+            background-color: $ink;
+            border-color: $ink;
+            color: $bg;
+            font-weight: 600;
+        }
+    }
+    .chip-dashed{
+        border-style: dashed;
+        border-color: $line-strong;
+        color: $mute;
+        &:hover, &[aria-expanded="true"]{
+            color: $ink;
+        }
+    }
+    .sort-field{
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: $faint;
+        font-size: 12px;
+        select{
+            height: 28px;
+            padding: 0 2px;
+            background: transparent;
+            color: $mute;
+            font-size: 12px;
+            &:hover{
+                color: $ink;
+            }
+        }
+    }
+
+    .search-filters{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        padding-top: 12px;
+        border-top: 1px solid $line;
+        select, input:not([type="checkbox"]){
+            width: 100%;
+            min-width: 0;
+            height: 30px;
+            padding: 0 6px;
+            background-color: $bg;
+            border: 1px solid $line-strong;
+            &:hover{
+                border-color: $faint;
+            }
+            &:focus{
+                border-color: $ink;
+            }
+        }
+        .filter-field{
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            > span, > label{
+                color: $mute;
+                font-size: 12px;
+            }
+        }
+        .comparison{
+            display: flex;
+            gap: 4px;
+            select{
+                flex: 0 0 48px;
+            }
+            input{
+                flex: 1;
+            }
+        }
+        .legal-filter{
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            input{
+                accent-color: $ink;
+            }
+        }
+        .clear-filters{
+            grid-column: 1 / -1;
+            justify-self: end;
+            color: $mute;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            &:hover{
+                color: $ink;
             }
         }
     }
 }
 
+.CardsList{
+    flex: 1;
+    min-height: 0;
+    .CardsList-scroll{
+        height: 100%;
+        overflow-y: auto;
+    }
+}
+
+// Results as rows: thumbnail, name and kind, ATK/DEF.
+.results{
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0;
+}
+
+.result-row{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background-color 0.1s;
+    &:hover{
+        background-color: $raised;
+    }
+    &:focus-visible{
+        background-color: $raised;
+        outline-offset: -2px;
+    }
+    .result-thumb{
+        width: 34px;
+        flex-shrink: 0;
+        aspect-ratio: 421 / 614;
+    }
+    .result-text{
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        > span{
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+    .result-name{
+        font-weight: 600;
+    }
+    .result-kind{
+        color: $mute;
+        font-size: 12px;
+    }
+    .result-ban{
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+    .result-stats{
+        flex-shrink: 0;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+}
+
+.search-message{
+    padding: 24px 16px;
+    color: $mute;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    .search-message-title{
+        color: $ink;
+        font-weight: 600;
+    }
+}
+
+.search-more{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    color: $mute;
+    font-size: 12px;
+}
+
+// The search field has its own clear button.
+input[type="search"]::-webkit-search-cancel-button{
+    display: none;
+}
+
+// ---------------------------------------------------------------------------
+// Footer
+// ---------------------------------------------------------------------------
+.app-footer{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: $footer-height;
+    padding: 0 24px;
+    border-top: 1px solid $line;
+    color: $faint;
+    font-size: 12px;
+    .footer-link{
+        color: $mute;
+        &:hover{
+            color: $ink;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+    .language-select select{
+        margin-left: 4px;
+        background: transparent;
+        color: $mute;
+        &:hover{
+            color: $ink;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Modals
+// ---------------------------------------------------------------------------
 .modal{
     margin: auto;
     max-width: min(720px, calc(100vw - 32px));
     width: 100%;
     max-height: calc(100vh - 64px);
-    background-color: #111;
-    color: $text-color;
-    border: 1px solid $border-color;
+    background-color: $raised;
+    color: $ink;
     padding: 0;
+    box-shadow: 0 0 0 1px $line, 0 24px 60px rgba(0, 0, 0, 0.8);
     &::backdrop{
-        background-color: rgba(0, 0, 0, 0.7);
+        background-color: rgba(0, 0, 0, 0.75);
     }
     .modal-body{
-        padding: 16px 20px 20px;
+        padding: 20px 24px 24px;
     }
     .modal-header{
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid $line;
         h2{
             font-size: 18px;
             font-weight: 700;
+            font-stretch: 112%;
         }
     }
     .modal-close{
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        color: $mute;
         cursor: pointer;
-        padding: 2px 8px;
         &:hover{
-            background-color: #333;
+            color: $ink;
+            background-color: $line;
         }
+    }
+    select, input[type="number"]{
+        background-color: $bg;
+        border: 1px solid $line-strong;
+        padding: 2px 6px;
     }
 }
 
 .saved-decks{
     display: flex;
     flex-direction: column;
-    gap: 8px;
     li{
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 8px 12px;
-        border: 1px solid #333;
-        &.is-current{
-            border-color: $border-color;
+        padding: 12px 0;
+        border-bottom: 1px solid $line;
+        &.is-current .saved-deck-info strong{
+            text-decoration: underline;
+            text-underline-offset: 4px;
         }
     }
     .saved-deck-info{
@@ -490,7 +1127,7 @@ $deck-fixed-height: 124px;
         min-width: 0;
         span{
             font-size: 12px;
-            opacity: 0.7;
+            color: $mute;
         }
     }
     .saved-deck-actions{
@@ -498,40 +1135,6 @@ $deck-fixed-height: 124px;
         gap: 8px;
         flex-shrink: 0;
     }
-}
-
-:focus-visible{
-    outline: 2px solid #4ea8de;
-    outline-offset: 2px;
-}
-
-.deck-zone, .cardsSearch{
-    transition: border-color 0.15s, box-shadow 0.15s;
-    &.drop-ok{
-        border-color: #4ade80;
-        box-shadow: inset 0 0 0 1px #4ade80;
-    }
-    &.drop-invalid{
-        border-color: #f87171;
-        box-shadow: inset 0 0 0 1px #f87171;
-    }
-    &.drop-remove{
-        border-color: #f87171;
-        box-shadow: inset 0 0 0 1px #f87171;
-    }
-}
-
-.deck-grid .card.drop-before{
-    box-shadow: -4px 0 0 0 #4ade80;
-}
-
-.search-card{
-    cursor: pointer;
-}
-
-.deck-grid .card:focus-visible, .search-card:focus-visible{
-    outline: 3px solid #4ea8de;
-    outline-offset: 1px;
 }
 
 .tool-bar{
@@ -548,8 +1151,11 @@ $deck-fixed-height: 124px;
     label{
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 6px;
         cursor: pointer;
+        input{
+            accent-color: $ink;
+        }
     }
 }
 
@@ -570,18 +1176,14 @@ $deck-fixed-height: 124px;
     }
 }
 
-.nav-button:disabled{
-    opacity: 0.5;
-    cursor: default;
-}
-
 .probability{
     .result{
         font-size: 16px;
         margin-bottom: 12px;
         strong{
-            font-size: 22px;
-            color: #4ade80;
+            font-size: 24px;
+            font-stretch: 75%;
+            font-variant-numeric: tabular-nums;
         }
     }
     .conditions{
@@ -592,17 +1194,14 @@ $deck-fixed-height: 124px;
         overflow-y: auto;
     }
     .condition{
-        border: 1px solid #444;
+        border: 1px solid $line;
         padding: 8px 12px 12px;
         legend{
             padding: 0 4px;
-            opacity: 0.8;
+            color: $mute;
         }
         input[type=number]{
-            width: 48px;
-            background-color: #000;
-            border: 1px solid #555;
-            padding: 0 4px;
+            width: 56px;
         }
     }
     .condition-header{
@@ -612,7 +1211,7 @@ $deck-fixed-height: 124px;
         flex-wrap: wrap;
         margin-bottom: 8px;
         strong{
-            color: #4ade80;
+            font-variant-numeric: tabular-nums;
         }
         .danger-button{
             margin-left: auto;
@@ -626,15 +1225,11 @@ $deck-fixed-height: 124px;
             align-items: center;
             gap: 6px;
             cursor: pointer;
+            input{
+                accent-color: $ink;
+            }
         }
     }
-}
-
-.vendor-select select{
-    background-color: #000;
-    color: #fff;
-    border: 1px solid #555;
-    padding: 2px 4px;
 }
 
 .prices{
@@ -646,10 +1241,11 @@ $deck-fixed-height: 124px;
         width: 100%;
         border-collapse: collapse;
         font-size: 14px;
+        font-variant-numeric: tabular-nums;
         th, td{
-            padding: 4px 8px;
+            padding: 6px 8px;
             text-align: right;
-            border-bottom: 1px solid #2a2a2a;
+            border-bottom: 1px solid $line;
         }
         th:first-child{
             text-align: left;
@@ -658,43 +1254,39 @@ $deck-fixed-height: 124px;
         thead th{
             position: sticky;
             top: 0;
-            background-color: #111;
-            font-weight: 700;
+            background-color: $raised;
+            color: $mute;
+            font-weight: 600;
         }
         .zone-row{
             th, td{
                 font-weight: 700;
-                padding-top: 12px;
-                border-bottom-color: #555;
+                padding-top: 14px;
+                border-bottom-color: $line-strong;
             }
         }
     }
 }
 
-// The search field has its own clear button.
-input[type="search"]::-webkit-search-cancel-button{
-    display: none;
-}
-
 // ---------------------------------------------------------------------------
-// Toasts: the same black panel with a hairline white border as the deck areas,
+// Toasts: a black panel with a thin white border (red for rejections),
 // square corners, and ring icons in the banlist style (Toasts.jsx).
 // ---------------------------------------------------------------------------
 :root{
-    --toastify-font-family: 'Noto Sans JP', sans-serif;
+    --toastify-font-family: 'Archivo', sans-serif;
     --toastify-color-dark: #000;
-    --toastify-text-color-dark: #{$text-color};
+    --toastify-text-color-dark: #{$ink};
     --toastify-toast-width: 360px;
     --toastify-toast-min-height: 0px;
     --toastify-toast-padding: 12px 12px 14px 14px;
     --toastify-toast-bd-radius: 0px;
     --toastify-toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
-    --toastify-toast-left: 20px;
+    --toastify-toast-left: 24px;
     --toastify-toast-bottom: #{$footer-height + 8px};
 }
 
 .Toastify__toast{
-    border: 1px solid $border-color;
+    border: 1px solid #f2f2f2;
     gap: 12px;
     align-items: center;
     font-size: 14px;
@@ -710,7 +1302,7 @@ input[type="search"]::-webkit-search-cancel-button{
 }
 
 .Toastify__toast--warning, .Toastify__toast--error{
-    border-color: #e10600;
+    border-color: $red;
 }
 
 // Time left: a hairline along the bottom edge instead of the rainbow bar.
@@ -724,7 +1316,7 @@ input[type="search"]::-webkit-search-cancel-button{
     background: rgba(242, 242, 242, 0.45);
 }
 .Toastify__progress-bar--warning, .Toastify__progress-bar--error{
-    background: #e10600;
+    background: $red;
 }
 
 .toast-close{

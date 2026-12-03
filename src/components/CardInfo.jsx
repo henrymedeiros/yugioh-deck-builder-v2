@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext";
+import { useFormat } from "../contexts/FormatContext.jsx";
 import { useI18n } from "../i18n/useI18n.js";
 import { fetchCardTranslation } from "../lib/api.js";
+import { banStatus, copyLimit, FORMATS } from "../lib/banlist.js";
 import { isSpell, isTrap } from "../lib/cards.js";
+import { cardKind, cardLevel } from "../utils/cardText.js";
+import BanIcon from "./BanIcon.jsx";
 
 /** Card name and text in the UI language, when the API has a translation. */
 function useTranslatedCard(card, lang) {
@@ -19,6 +23,48 @@ function useTranslatedCard(card, lang) {
     return translation;
 }
 
+/** ATK, DEF, Level/Rank/Link and Attribute of a monster. */
+function MonsterStats({ card }) {
+    const { t } = useI18n();
+    const level = cardLevel(card);
+    const stats = [
+        ["ATK", card.atk ?? "?"],
+        card.def != null && ["DEF", card.def],
+        level && [t(level.key), level.value],
+        card.attribute && [t("info.attribute"), card.attribute],
+    ].filter(Boolean);
+    return (
+        <dl className="card-stats">
+            {stats.map(([label, value]) => (
+                <div key={label}>
+                    <dt>{label}</dt>
+                    <dd className="num">{value}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
+/** "Limited in TCG: 1 copy per deck" with the banlist mark, when the card is on the list. */
+function BanLine({ card }) {
+    const { format } = useFormat();
+    const { t } = useI18n();
+    const status = banStatus(card, format);
+    if (!["Forbidden", "Limited", "Semi-Limited"].includes(status)) return null;
+    const label = FORMATS[format].label;
+    const limit = copyLimit(card, format);
+    const text =
+        status === "Forbidden"
+            ? t("info.banForbidden", { format: label })
+            : t(limit === 1 ? "info.banOne" : "info.banMany", { status: t(`ban.${status}`), format: label, limit });
+    return (
+        <p className="card-ban">
+            <BanIcon status={status} />
+            <span>{text}</span>
+        </p>
+    );
+}
+
 export default function CardInfo() {
     const { selectedCard: card } = useSelectedCardContext();
     const { t, lang } = useI18n();
@@ -26,55 +72,38 @@ export default function CardInfo() {
 
     if (!card) {
         return (
-            <div id="card-info" className="cardInfo area p-2">
-                <div className="text-center w-[90%] mx-[5%] my-[10px] py-1.5">{t("info.welcome")}</div>
-                <div className="max-w-[420px] w-[65%] min-w-[180px] mx-auto my-5">
-                    <img src="card_back.jpg" alt={t("info.cardBack")} />
-                </div>
-                <div className="w-[90%] mx-auto p-4 mt-[50px] text-sm text-center">
-                    <p>{t("info.noCard")}</p>
-                    <p>{t("info.start")}</p>
-                </div>
-            </div>
+            <aside id="card-info" className="cardInfo card-info--empty">
+                <svg width="44" height="64" viewBox="0 0 18 26" aria-hidden="true" focusable="false">
+                    <rect x="0.75" y="0.75" width="16.5" height="24.5" fill="none" stroke="currentColor" strokeWidth="1" />
+                    <rect x="3.5" y="4" width="11" height="9" fill="none" stroke="currentColor" strokeWidth="1" />
+                </svg>
+                <p>{t("info.placeholder")}</p>
+            </aside>
         );
     }
 
     const name = translation?.name ?? card.name;
     const desc = translation?.desc ?? card.desc ?? "";
-    const typeline = card.typeline ? card.typeline.join("/") : `${card.race}/${card.type}`;
+    const textLang = translation ? lang : "en";
 
     return (
-        <div id="card-info" className="cardInfo area p-2" aria-live="polite">
-            <div className="text-center w-[90%] mx-[5%] my-[10px] py-1.5">
-                <h2 lang={translation ? lang : "en"}>{name}</h2>
-                {translation && translation.name !== card.name && (
-                    <p className="text-xs text-white/60" lang="en">
-                        {card.name}
-                    </p>
-                )}
+        <aside id="card-info" className="cardInfo" aria-live="polite">
+            <img className="card-art" src={card.imgUrlBig} alt={card.name} />
+            <div className="card-title">
+                <h2 lang={textLang}>{name}</h2>
+                {translation && translation.name !== card.name && <p lang="en">{card.name}</p>}
+                <p>{cardKind(card)}</p>
             </div>
-
-            <div className="max-w-[420px] w-[65%] min-w-[180px] mx-auto my-5">
-                <img src={card.imgUrlBig} alt={card.name} />
+            {!isSpell(card) && !isTrap(card) && <MonsterStats card={card} />}
+            <div className="card-desc" lang={textLang}>
+                {desc.split(/\r?\n/).map((line, index) => (
+                    <p key={index}>{line}</p>
+                ))}
             </div>
-
-            <div className="text-center w-[90%] mx-[5%] my-[10px]">[{typeline}]</div>
-
-            {!isSpell(card) && !isTrap(card) && (
-                <div className="text-center w-[90%] mx-[5%] my-[10px]">
-                    ATK: {card.atk ?? "?"}
-                    {card.def != null && ` / DEF: ${card.def}`}
-                </div>
-            )}
-
-            <div className="w-[90%] mx-auto p-4">
-                <div className="text-center text-xs mb-4">ID: {card.id}</div>
-                <div className="text-sm text-justify" lang={translation ? lang : "en"}>
-                    {desc.split(/\r?\n/).map((line, index) => (
-                        <p key={index}>{line}</p>
-                    ))}
-                </div>
+            <div className="card-foot">
+                <BanLine card={card} />
+                <p className="card-id num">ID {card.id}</p>
             </div>
-        </div>
+        </aside>
     );
 }

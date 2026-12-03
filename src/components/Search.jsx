@@ -5,6 +5,7 @@ import { fetchArchetypes } from "../lib/api";
 import { FORMATS } from "../lib/banlist";
 import { useFormat } from "../contexts/FormatContext";
 import { useI18n } from "../i18n/useI18n.js";
+import { useSearchContext } from "../contexts/SearchContext.jsx";
 import {
     activeFilterCount,
     ATTRIBUTES,
@@ -20,6 +21,9 @@ import {
 
 const MAIN_MONSTER_TYPES = Object.values(mainDeckTypes).filter((type) => type.includes("Monster"));
 const EXTRA_MONSTER_TYPES = Object.values(extraDeckMonsterTypes);
+// The API takes several types separated by commas: this is "any monster".
+const ANY_MONSTER = [...MAIN_MONSTER_TYPES, ...EXTRA_MONSTER_TYPES].join(",");
+const KINDS = { monster: ANY_MONSTER, spell: "Spell Card", trap: "Trap Card" };
 
 function Field({ label, children }) {
     const id = useId();
@@ -94,6 +98,7 @@ const Search = () => {
     const [showFilters, setShowFilters] = useState(() => activeFilterCount(searchParams) > 0);
     const [archetypes, setArchetypes] = useState([]);
     const archetypeListId = useId();
+    const { status, total } = useSearchContext();
 
     const get = (name) => searchParams.get(name) || "";
     const textMode = get("in") === "desc" ? "desc" : "fname";
@@ -138,6 +143,29 @@ const Search = () => {
     return (
         <div className="Search">
             <div className="searchBar">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+                <input
+                    type="search"
+                    placeholder={textMode === "fname" ? t("search.namePlaceholder") : t("search.textPlaceholder")}
+                    aria-label={textMode === "fname" ? t("search.name") : t("search.text")}
+                    value={text}
+                    onChange={(e) => setParams({ [textMode]: e.target.value })}
+                />
+                {text && (
+                    <button className="clearSearch" aria-label={t("search.clear")} onClick={() => setParams({ [textMode]: "" })}>
+                        <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true" focusable="false">
+                            <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                        </svg>
+                    </button>
+                )}
+                {status === "done" && total != null && (
+                    <span className="search-count num" title={t("search.count", { count: total })}>
+                        {total}
+                    </span>
+                )}
                 <select
                     className="search-mode"
                     aria-label={t("search.in")}
@@ -150,32 +178,36 @@ const Search = () => {
                     <option value="fname">{t("search.name")}</option>
                     <option value="desc">{t("search.text")}</option>
                 </select>
-                <input
-                    type="search"
-                    placeholder={textMode === "fname" ? t("search.namePlaceholder") : t("search.textPlaceholder")}
-                    aria-label={textMode === "fname" ? t("search.name") : t("search.text")}
-                    value={text}
-                    onChange={(e) => setParams({ [textMode]: e.target.value })}
-                />
-                {text && (
-                    <button className="clearSearch" aria-label={t("search.clear")} onClick={() => setParams({ [textMode]: "" })}>
-                        ✕
-                    </button>
-                )}
             </div>
 
             <div className="search-toolbar">
+                <div className="kind-chips" role="group" aria-label={t("search.kind")}>
+                    {Object.entries(KINDS).map(([kind, value]) => (
+                        <button
+                            key={kind}
+                            type="button"
+                            className="chip"
+                            aria-pressed={type === value}
+                            onClick={() => changeType(type === value ? "" : value)}
+                        >
+                            {t(`search.kind.${kind}`)}
+                        </button>
+                    ))}
+                </div>
                 <button
-                    className="filters-toggle"
+                    className="chip chip-dashed"
                     aria-expanded={showFilters}
                     aria-controls="search-filters"
                     onClick={() => setShowFilters((value) => !value)}
                 >
+                    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+                        <path d={showFilters ? "M1 5h8" : "M5 1v8M1 5h8"} stroke="currentColor" strokeWidth="1.3" />
+                    </svg>
                     {t("search.filters")}
-                    {filterCount > 0 && ` (${filterCount})`} {showFilters ? "▴" : "▾"}
+                    {filterCount > 0 && <span className="num">{filterCount}</span>}
                 </button>
                 <label className="sort-field">
-                    {t("search.sort")}{" "}
+                    <span>{t("search.sort")}</span>
                     <select value={get("sort")} onChange={(e) => setParams({ sort: e.target.value })}>
                         {Object.keys(SORT_OPTIONS).map((value) => (
                             <option key={value} value={value}>
@@ -191,6 +223,7 @@ const Search = () => {
                     <Field label={t("search.cardType")}>
                         <select value={type} onChange={(e) => changeType(e.target.value)}>
                             <option value="">{t("search.any")}</option>
+                            <option value={ANY_MONSTER}>{t("search.anyMonster")}</option>
                             <option value="Spell Card">Spell Card</option>
                             <option value="Trap Card">Trap Card</option>
                             <optgroup label={t("search.mainMonsters")}>

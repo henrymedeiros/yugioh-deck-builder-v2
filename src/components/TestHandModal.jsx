@@ -42,10 +42,10 @@ export default function TestHandModal({ open, onClose }) {
                                 {t("hand.second")}
                             </label>
                         </fieldset>
-                        <button className="nav-button" onClick={newHand}>
+                        <button className="btn btn-outline" onClick={newHand}>
                             {t("hand.new")}
                         </button>
-                        <button className="nav-button" onClick={drawOne} disabled={draw.rest.length === 0}>
+                        <button className="btn btn-outline" onClick={drawOne} disabled={draw.rest.length === 0}>
                             {t("hand.draw")}
                         </button>
                         <span className="text-white/70" aria-live="polite">

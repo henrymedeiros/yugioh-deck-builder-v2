@@ -153,7 +153,7 @@ export default function ProbabilityModal({ open, onClose }) {
                             );
                         })}
                     </div>
-                    <button className="nav-button mt-3" onClick={() => setConditions((list) => [...list, newCondition()])}>
+                    <button className="btn btn-outline mt-3" onClick={() => setConditions((list) => [...list, newCondition()])}>
                         {t("odds.add")}
                     </button>
                 </>

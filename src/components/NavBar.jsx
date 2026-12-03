@@ -3,8 +3,9 @@ import { toast } from "react-toastify";
 import { useDecksContext } from "../contexts/DecksContext";
 import { useDeckLibrary } from "../hooks/useDeckLibrary";
 import { useLoadDeck } from "../hooks/useLoadDeck";
+import { useDeckFiles } from "../hooks/useDeckFiles";
 import { toYdk } from "../lib/ydk";
-import { parseDeckText, readShareHash, shareUrl, toTextList } from "../lib/share";
+import { readShareHash, shareUrl, toTextList } from "../lib/share";
 import { copyText } from "../utils/clipboard";
 import { renderDeckImage } from "../lib/deckImage";
 import { FORMATS } from "../lib/banlist";
@@ -24,15 +25,15 @@ const fileName = (name) => (name.trim() || "deck").replace(/[\\/:*?"<>|]+/g, "_"
 
 function NavBar() {
     const { deck, deckInfo, setDeckInfo, clearDeck } = useDecksContext();
-    const { loadDeck, loading } = useLoadDeck();
+    const { loadDeck } = useLoadDeck();
+    const files = useDeckFiles();
     const library = useDeckLibrary();
     const { format } = useFormat();
     const { t } = useI18n();
     const [renderingImage, setRenderingImage] = useState(false);
     const [myDecksOpen, setMyDecksOpen] = useState(false);
-    // Which tool modal is open: "hand", "odds", "import" or null.
+    // Which tool modal is open: "hand", "odds" or null.
     const [tool, setTool] = useState(null);
-    const fileInputRef = useRef(null);
 
     // Ctrl+S / Cmd+S saves the deck.
     const saveRef = useRef(library.save);
@@ -47,21 +48,6 @@ function NavBar() {
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, []);
-
-    /** Loads a deck from .ydk text. Returns false if the text isn't a deck. */
-    function loadDeckText(text, name) {
-        const parsed = parseDeckText(text);
-        if (!parsed) return false;
-        if (library.confirmDiscard()) {
-            setDeckInfo({ name, savedId: null });
-            loadDeck(parsed);
-        }
-        return true;
-    }
-
-    function loadYdkText(text, name) {
-        if (!loadDeckText(text, name)) toast.error(t("file.invalidYdk"));
-    }
 
     // A share link opened in a tab where the app is already running.
     const latestRef = useRef(null);
@@ -106,43 +92,20 @@ function NavBar() {
         }
     }
 
-    function handleFileChange(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (e) => loadYdkText(e.target.result, file.name.replace(/\.ydk$/i, ""));
-        reader.readAsText(file);
-    }
-
-    function loadDemoDeck() {
-        fetch("/demo.ydk")
-            .then((response) => {
-                if (!response.ok) throw new Error("Failed to load deck file");
-                return response.text();
-            })
-            .then((text) => loadYdkText(text, t("file.demoName")))
-            .catch(() => toast.error(t("file.demoFailed")));
-    }
-
-    function openFilePicker() {
-        fileInputRef.current.value = ""; // allow loading the same file twice
-        fileInputRef.current.click();
-    }
-
     function exportYdk() {
         const ydk = toYdk(deckIds(deck));
         downloadFile(`${fileName(deckInfo.name)}.ydk`, ydk);
     }
 
     const fileItems = [
-        { label: t("file.importYdk"), onSelect: openFilePicker, disabled: loading },
+        { label: t("file.importYdk"), onSelect: files.importYdk, disabled: files.loading },
         { label: t("file.exportYdk"), onSelect: exportYdk },
     ];
 
     const toolItems = [
         { label: t("tools.hand"), onSelect: () => setTool("hand") },
         { label: t("tools.odds"), onSelect: () => setTool("odds") },
-        { label: t("tools.demo"), onSelect: loadDemoDeck, disabled: loading },
+        { label: t("tools.demo"), onSelect: files.loadDemoDeck, disabled: files.loading },
     ];
 
     const shareItems = [
@@ -156,9 +119,12 @@ function NavBar() {
     ];
 
     return (
-        <header id="appNavbar" className="flex w-full items-center justify-between gap-4 mx-auto">
-            <div className="flex items-center gap-2 shrink-0">
-                <img className="w-30" src="/yu-gi-oh_logo.png" alt="Yu-Gi-Oh!" />
+        <header id="appNavbar">
+            <div className="brand">
+                <svg width="18" height="26" viewBox="0 0 18 26" aria-hidden="true" focusable="false">
+                    <rect x="0.75" y="0.75" width="16.5" height="24.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    <rect x="3.5" y="4" width="11" height="9" fill="currentColor" />
+                </svg>
                 <span>{t("app.title")}</span>
             </div>
 
@@ -171,12 +137,12 @@ function NavBar() {
                 onChange={(e) => setDeckInfo((info) => ({ ...info, name: e.target.value }))}
             />
 
-            <nav className="flex items-center gap-3" aria-label={t("nav.actions")}>
-                <button className="nav-button" onClick={() => library.save()} title={t("nav.saveTitle")}>
+            <nav className="nav-actions" aria-label={t("nav.actions")}>
+                <button className="btn btn-primary" onClick={() => library.save()} title={t("nav.saveTitle")}>
                     {t("nav.save")}
                 </button>
                 <button
-                    className="nav-button"
+                    className="btn btn-ghost"
                     onClick={() => {
                         library.refresh();
                         setMyDecksOpen(true);
@@ -184,11 +150,11 @@ function NavBar() {
                 >
                     {t("nav.myDecks")}
                 </button>
-                <button className="nav-button" onClick={library.startNew}>
+                <button className="btn btn-ghost" onClick={library.startNew}>
                     {t("nav.new")}
                 </button>
                 <button
-                    className="nav-button"
+                    className="btn btn-ghost"
                     onClick={() => {
                         clearDeck();
                         toast.success(t("nav.cleared"));
@@ -196,10 +162,10 @@ function NavBar() {
                 >
                     {t("nav.clear")}
                 </button>
+                <span className="nav-divider" aria-hidden="true" />
                 <Menu label={t("nav.share")} items={shareItems} />
                 <Menu label={t("nav.tools")} items={toolItems} />
                 <Menu label={t("nav.file")} items={fileItems} />
-                <input type="file" ref={fileInputRef} onChange={handleFileChange} hidden accept=".ydk" />
             </nav>
 
             <TestHandModal open={tool === "hand"} onClose={() => setTool(null)} />

@@ -30,7 +30,7 @@ export default function MyDecksModal({ open, onClose, library, currentId }) {
                             </div>
                             <div className="saved-deck-actions">
                                 <button
-                                    className="nav-button"
+                                    className="btn btn-outline"
                                     onClick={() => {
                                         if (library.open(saved.id)) onClose();
                                     }}

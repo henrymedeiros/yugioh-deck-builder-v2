@@ -10,8 +10,8 @@ function CardsSearch() {
     const [isDropTarget, setIsDropTarget] = useState(false);
 
     return (
-        <div
-            className={`cardsSearch area ${isDropTarget ? "drop-remove" : ""}`}
+        <aside
+            className={`cardsSearch ${isDropTarget ? "drop-remove" : ""}`}
             onDragOver={(e) => {
                 if (getDrag()?.source !== "deck") return;
                 e.preventDefault();
@@ -31,7 +31,7 @@ function CardsSearch() {
         >
             <Search></Search>
             <CardsList></CardsList>
-        </div>
+        </aside>
     );
 }
 

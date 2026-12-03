@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { MoonLoader } from "react-spinners";
-import Card from "./Card.jsx";
+import BanIcon from "./BanIcon.jsx";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
 import { useSearchContext } from "../contexts/SearchContext.jsx";
 import { useDecksContext } from "../contexts/DecksContext.jsx";
@@ -9,9 +9,27 @@ import { endDrag, startDrag } from "../utils/dragState.js";
 import { cardLabel } from "../utils/cardLabel.js";
 import { useFormat } from "../contexts/FormatContext.jsx";
 import { useI18n } from "../i18n/useI18n.js";
+import { banStatus } from "../lib/banlist.js";
+import { cardKind, cardStats } from "../utils/cardText.js";
 
 function Centered({ children }) {
-    return <div className="h-full flex flex-col items-center justify-center text-center">{children}</div>;
+    return <div className="search-message">{children}</div>;
+}
+
+/** One search result: thumbnail, name, kind, ATK/DEF. */
+function ResultRow({ card, format }) {
+    const status = banStatus(card, format);
+    return (
+        <>
+            <img className="result-thumb" src={card.imgUrl} alt="" loading="lazy" draggable={false} />
+            <span className="result-text">
+                <span className="result-name">{card.name}</span>
+                <span className="result-kind">{cardKind(card)}</span>
+            </span>
+            <BanIcon status={status} className="result-ban" />
+            <span className="result-stats num">{cardStats(card)}</span>
+        </>
+    );
 }
 
 export default function CardsList() {
@@ -21,7 +39,7 @@ export default function CardsList() {
     const { format } = useFormat();
     const { t } = useI18n();
     const triggerRef = useRef(null);
-    const roving = useRovingFocus(cards.length, 4);
+    const roving = useRovingFocus(cards.length, 1);
     const loadMoreRef = useRef(loadMore);
     loadMoreRef.current = loadMore;
 
@@ -41,12 +59,17 @@ export default function CardsList() {
 
     let content;
     if (status === "idle") {
-        content = <Centered>{t("search.idle")}</Centered>;
+        content = (
+            <Centered>
+                <p className="search-message-title">{t("search.idleTitle")}</p>
+                <p>{t("search.idle")}</p>
+            </Centered>
+        );
     } else if (status === "loading") {
         content = (
             <Centered>
-                <MoonLoader color="#fff" speedMultiplier={0.75} />
-                <strong className="pt-5">{t("search.loading")}</strong>
+                <MoonLoader color="#fff" size={28} speedMultiplier={0.75} />
+                <p className="search-message-title">{t("search.loading")}</p>
             </Centered>
         );
     } else if (status === "error") {
@@ -55,12 +78,12 @@ export default function CardsList() {
         content = <Centered>{t("search.none")}</Centered>;
     } else {
         content = (
-            <div className="grid grid-cols-4 gap-x-1 gap-y-2" role="list" aria-label={t("search.results")}>
+            <div className="results" role="list" aria-label={t("search.results")}>
                 {cards.map((card, index) => (
                     <div
                         key={card.id}
                         role="listitem"
-                        className="search-card"
+                        className="search-card result-row"
                         aria-label={cardLabel(card, format, t)}
                         aria-describedby="search-card-help"
                         title={t("search.cardTitle")}
@@ -89,7 +112,7 @@ export default function CardsList() {
                         }}
                         onDragEnd={endDrag}
                     >
-                        <Card cardData={card} />
+                        <ResultRow card={card} format={format} />
                     </div>
                 ))}
             </div>
@@ -98,12 +121,12 @@ export default function CardsList() {
 
     return (
         <div className="CardsList">
-            <div className="h-full overflow-y-auto">
+            <div className="CardsList-scroll">
                 {content}
                 {status === "loadingMore" && (
-                    <div className="flex flex-col items-center justify-center my-3">
-                        <MoonLoader size={32} color="#fff" speedMultiplier={0.75} />
-                        <strong className="pt-3 text-xs">{t("search.loadingMore")}</strong>
+                    <div className="search-more">
+                        <MoonLoader size={18} color="#fff" speedMultiplier={0.75} />
+                        <span>{t("search.loadingMore")}</span>
                     </div>
                 )}
                 <div ref={triggerRef} className="h-1" aria-hidden="true" />

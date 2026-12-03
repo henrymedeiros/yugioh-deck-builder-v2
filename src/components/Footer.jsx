@@ -5,14 +5,15 @@ import { LANGUAGES } from "../i18n/messages.js";
 function Footer() {
     const { t, lang, setLang } = useI18n();
     return (
-        <footer className="app-footer text-[12px]">
+        <footer className="app-footer">
             <span>
                 {t("footer.by")}{" "}
-                <a href="https://github.com/henrymedeiros" target="_blank" rel="noreferrer" className="hover-link">
+                <a href="https://github.com/henrymedeiros" target="_blank" rel="noreferrer" className="footer-link">
                     Henry Medeiros
-                </a>{" "}
-                | {t("footer.api")}{" "}
-                <a href="https://ygoprodeck.com/" target="_blank" rel="noreferrer" className="hover-link">
+                </a>
+                <span aria-hidden="true"> · </span>
+                {t("footer.api")}{" "}
+                <a href="https://ygoprodeck.com/" target="_blank" rel="noreferrer" className="footer-link">
                     YGOPRODeck
                 </a>
             </span>
