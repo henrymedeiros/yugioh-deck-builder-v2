@@ -12,18 +12,15 @@ share the result as a link, a card list or an image.
 > Unofficial fan project, not affiliated with Konami. Yu-Gi-Oh! is a trademark
 > of Konami. Card data and images come from the [YGOPRODeck API](https://ygoprodeck.com/api-guide/).
 
-## What it does
+## Features
 
-| | |
-|---|---|
-| **Search** | By name or card text, with filters for type, attribute, level/rank/link, ATK/DEF (≥ = ≤), archetype, scale and "released in this format". Results load page by page as you scroll; the filters live in the URL, so a search can be bookmarked. |
-| **Build** | Click to add, right-click for the Side Deck, or drag. Every action has a keyboard path (arrow keys move, Enter adds or removes, S swaps with the Side Deck, Alt+arrows reorder). |
-| **Banlist** | TCG, OCG and GOAT lists. Forbidden cards and copies over the Limited/Semi-Limited count are refused as you add them, with the reason; the deck shows its problems as a numbered list. |
-| **Deck at a glance** | A 0–60 bar with a tick at 40, split into monsters, spells and traps in their frame colors, plus counts and price per zone (TCGplayer, Cardmarket or CoolStuffInc). |
-| **Tools** | Test hand (5 cards going first, 6 going second) and a probability calculator for opening hands (hypergeometric, several conditions at once). |
-| **Save and share** | Decks are saved in the browser. Import and export `.ydk`; copy a share link (the deck is encoded in the URL hash, no server), a text list, or download the deck as a PNG. |
-| **Offline** | Installable PWA. The app opens offline; card data and images are cached as they are used. |
-| **Languages** | English and Portuguese, including card names and text when the API has a translation. |
+- **Card search** by name or text, with filters (type, attribute, level, ATK/DEF, archetype, format) and a binder-style grid that shows banlist marks and copies already in your deck.
+- **Legal decks:** TCG, OCG and GOAT banlists; illegal adds are refused with the reason, and the deck lists any remaining problems.
+- **Main, Extra and Side Deck,** with a deck bar for the 40-card minimum and the monster/spell/trap balance.
+- **Test hands** (going first or second) and **opening-hand odds** for your starters.
+- **Deck prices** from TCGplayer, Cardmarket or CoolStuffInc.
+- **Save and share:** saved decks, `.ydk` import/export (EDOPro, YGO Omega), share links, card lists and deck images.
+- **Offline** once installed, in English or Portuguese.
 
 <table>
   <tr>
@@ -35,6 +32,15 @@ share the result as a link, a card list or an image.
     <td>Loading a deck deals the cards into their slots (about 2.2 s for 44 cards).</td>
   </tr>
 </table>
+
+## Technical highlights
+
+- **Accessible drag and drop:** works by mouse or keyboard, with live drop feedback and screen reader announcements (Lighthouse accessibility 100).
+- **Rules as pure, tested functions** shared by clicks, drops and keys; deck state in a reducer.
+- **Height-driven layout** with CSS container queries, so the whole deck fits without scrolling.
+- **Server-free sharing:** decks encoded in the URL; deck images drawn on `<canvas>`.
+- **Offline-first PWA** with precaching and runtime caches for card data and images.
+- **Custom UI** (menus, dialogs, toasts, deal animation) and **CI/CD** with 91 tests on every push.
 
 ## Measured
 
@@ -72,23 +78,6 @@ src/
   components/   UI; ui/ holds the shared menu, modal, confirm dialog and toasts
   i18n/         English and Portuguese text
 ```
-
-## Highlights
-
-- **Accessible by keyboard and screen reader:** drag and drop has a full keyboard path
-  (roving focus across the card grids), every action is announced, dialogs trap focus, and
-  Lighthouse scores accessibility at 100.
-- **Rules as tested functions:** one function, `checkAddInFormat(deck, card, zone, format)`,
-  decides whether a card can go somewhere and why. Clicks, drops, keys and the drag preview all
-  use it, and it is covered by unit tests.
-- **Layout that never scrolls:** the deck column sizes itself from the window height with CSS
-  container units, so the full Main, Extra and Side Deck always fit on screen.
-- **Works offline:** installable PWA with precached app files and runtime caches for card data
-  (network first) and images (cache first, quota-safe).
-- **No server needed to share:** share links carry the deck in the URL hash in the ydke format
-  used by EDOPro and YGO Omega; deck images are drawn on a canvas in the browser.
-- **Designed, not assembled:** a custom black-and-white interface with its own menus, dialogs,
-  toasts, scrollbars and a card-dealing animation (respects reduced motion).
 
 ## Run it
 
