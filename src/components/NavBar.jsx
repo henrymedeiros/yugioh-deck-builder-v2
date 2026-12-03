@@ -191,7 +191,7 @@ function NavBar() {
                     className="nav-button"
                     onClick={() => {
                         clearDeck();
-                        toast(t("nav.cleared"));
+                        toast.success(t("nav.cleared"));
                     }}
                 >
                     {t("nav.clear")}

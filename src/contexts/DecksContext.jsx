@@ -50,7 +50,8 @@ export function DecksProvider({ children }) {
     const addCard = useCallback((card, zone = zoneFor(card), toIndex) => {
         const result = checkAddInFormat(deckRef.current, card, zone, formatRef.current);
         if (!result.ok) {
-            toast(rejectionMessage(tRef.current, result, card, zone, formatRef.current));
+            const message = rejectionMessage(tRef.current, result, card, zone, formatRef.current);
+            toast.warning(message, { toastId: message });
             return false;
         }
         dispatch({ type: "add", card, zone, toIndex });
@@ -61,7 +62,8 @@ export function DecksProvider({ children }) {
     const moveCard = useCallback((from, index, to, toIndex) => {
         const result = checkMove(deckRef.current, from, index, to);
         if (!result.ok) {
-            toast(rejectionMessage(tRef.current, result, deckRef.current[from][index], to, formatRef.current));
+            const message = rejectionMessage(tRef.current, result, deckRef.current[from][index], to, formatRef.current);
+            toast.warning(message, { toastId: message });
             return false;
         }
         const card = deckRef.current[from][index];

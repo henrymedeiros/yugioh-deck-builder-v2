@@ -6,7 +6,7 @@ import Decks from "./components/Decks.jsx";
 
 import NavBar from "./components/NavBar.jsx";
 import { SearchProvider } from "./contexts/SearchContext.jsx";
-import { ToastContainer } from "react-toastify";
+import Toasts from "./components/ui/Toasts.jsx";
 
 import { BrowserRouter as Router } from "react-router-dom";
 
@@ -21,13 +21,7 @@ function App() {
     return (
         <Router>
             <div className="app">
-                <ToastContainer
-                    position="bottom-left"
-                    autoClose={2000}
-                    theme="dark"
-                    limit={1}
-                    preventDuplicates
-                />
+                <Toasts />
                 <NavBar></NavBar>
                 <div className="appSections">
                     <CardInfo></CardInfo>
