@@ -1,17 +1,26 @@
 import React, { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { deckReducer } from "../lib/deckReducer.js";
-import { checkAdd, checkMove, emptyDeck, zoneFor } from "../lib/deckRules.js";
-import { validateForFormat } from "../lib/banlist.js";
+import { checkMove, emptyDeck, zoneFor } from "../lib/deckRules.js";
+import { checkAddInFormat, FORMATS, validateForFormat } from "../lib/banlist.js";
 import { useFormat } from "./FormatContext.jsx";
 import { announce } from "../utils/announce.js";
 import { useI18n } from "../i18n/useI18n.js";
 
 const DecksContext = createContext();
 
-function rejectionMessage(t, reason, card, zone) {
+function rejectionMessage(t, result, card, zone, format) {
     const zoneName = t(`zone.${zone}`);
-    switch (reason) {
+    switch (result.reason) {
+        case "banlist":
+            return result.limit === 0
+                ? t("rule.forbidden", { card: card.name, format: FORMATS[format].label })
+                : t("rule.banlistLimit", {
+                      card: card.name,
+                      status: t(`ban.${result.status}`),
+                      format: FORMATS[format].label,
+                      limit: result.limit,
+                  });
         case "wrong-zone":
             return t("rule.wrongZone", { card: card.name, zone: zoneName });
         case "zone-full":
@@ -35,11 +44,13 @@ export function DecksProvider({ children }) {
     // Latest deck for the checks below, so the callbacks can stay stable.
     const deckRef = useRef(deck);
     deckRef.current = deck;
+    const formatRef = useRef(format);
+    formatRef.current = format;
 
     const addCard = useCallback((card, zone = zoneFor(card), toIndex) => {
-        const result = checkAdd(deckRef.current, card, zone);
+        const result = checkAddInFormat(deckRef.current, card, zone, formatRef.current);
         if (!result.ok) {
-            toast(rejectionMessage(tRef.current, result.reason, card, zone));
+            toast(rejectionMessage(tRef.current, result, card, zone, formatRef.current));
             return false;
         }
         dispatch({ type: "add", card, zone, toIndex });
@@ -50,7 +61,7 @@ export function DecksProvider({ children }) {
     const moveCard = useCallback((from, index, to, toIndex) => {
         const result = checkMove(deckRef.current, from, index, to);
         if (!result.ok) {
-            toast(rejectionMessage(tRef.current, result.reason, deckRef.current[from][index], to));
+            toast(rejectionMessage(tRef.current, result, deckRef.current[from][index], to, formatRef.current));
             return false;
         }
         const card = deckRef.current[from][index];

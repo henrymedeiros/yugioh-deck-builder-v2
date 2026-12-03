@@ -54,6 +54,8 @@ export const messages = {
         "rule.wrongZone": "{card} can't go in the {zone}.",
         "rule.zoneFull": "{zone} is full!",
         "rule.maxCopies": "Cannot have more than 3 copies of a card in a deck!",
+        "rule.forbidden": "{card} is Forbidden in {format}.",
+        "rule.banlistLimit": "{card} is {status} in {format}: max {limit} per deck.",
         "rule.cantMove": "That card can't be moved there.",
 
         "announce.added": "{card} added to {zone}.",
@@ -230,6 +232,8 @@ export const messages = {
         "rule.wrongZone": "{card} não pode ir no {zone}.",
         "rule.zoneFull": "{zone} está cheio!",
         "rule.maxCopies": "Um deck não pode ter mais de 3 cópias de uma carta!",
+        "rule.forbidden": "{card} é proibida no {format}.",
+        "rule.banlistLimit": "{card} é {status} no {format}: máximo de {limit} por deck.",
         "rule.cantMove": "Essa carta não pode ir para lá.",
 
         "announce.added": "{card} adicionada ao {zone}.",

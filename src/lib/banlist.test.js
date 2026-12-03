@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { banStatus, copyLimit, isLegalIn, validateForFormat } from "./banlist.js";
+import { banStatus, checkAddInFormat, copyLimit, isLegalIn, validateForFormat } from "./banlist.js";
 import { emptyDeck } from "./deckRules.js";
 import { copies, makeCard } from "./testCards.js";
 
@@ -52,5 +52,27 @@ describe("validateForFormat", () => {
     it("accepts a legal deck", () => {
         const deck = { ...emptyDeck(), main: [potOfGreed, ...filler(39)] };
         expect(validateForFormat(deck, "goat")).toEqual([]);
+    });
+});
+
+describe("checkAddInFormat", () => {
+    it("blocks a Limited card after its one copy", () => {
+        const deck = { ...emptyDeck(), main: [potOfGreed] };
+        expect(checkAddInFormat(deck, potOfGreed, "main", "goat")).toEqual({ ok: false, reason: "banlist", status: "Limited", limit: 1 });
+    });
+
+    it("blocks Forbidden cards entirely", () => {
+        expect(checkAddInFormat(emptyDeck(), potOfGreed, "main", "tcg")).toEqual({ ok: false, reason: "banlist", status: "Forbidden", limit: 0 });
+    });
+
+    it("counts copies in the side deck too", () => {
+        const deck = { ...emptyDeck(), main: [ash], side: [ash] };
+        expect(checkAddInFormat(deck, ash, "main", "ocg").reason).toBe("banlist");
+        expect(checkAddInFormat(deck, ash, "main", "tcg").ok).toBe(true);
+    });
+
+    it("keeps the other rules", () => {
+        const deck = { ...emptyDeck(), main: copies(ash, 3) };
+        expect(checkAddInFormat(deck, ash, "main", "tcg")).toEqual({ ok: false, reason: "max-copies" });
     });
 });

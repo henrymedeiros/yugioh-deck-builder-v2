@@ -6,7 +6,8 @@ import { useDecksContext } from "../contexts/DecksContext.jsx";
 import { useI18n } from "../i18n/useI18n.js";
 import { useSelectedCardContext } from "../contexts/SelectedCardContext.jsx";
 import { useRovingFocus } from "../hooks/useRovingFocus.js";
-import { checkAdd, checkMove, ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
+import { checkMove, ZONE_LIMITS, zoneFor } from "../lib/deckRules.js";
+import { checkAddInFormat } from "../lib/banlist.js";
 import { endDrag, getDrag, startDrag } from "../utils/dragState.js";
 import { cardLabel } from "../utils/cardLabel.js";
 import { useFormat } from "../contexts/FormatContext.jsx";
@@ -57,7 +58,7 @@ export default function DeckZone({ zone, header }) {
     const [drop, setDrop] = useState(null);
 
     function canDrop(drag) {
-        if (drag.source === "search") return checkAdd(deck, drag.card, zone).ok;
+        if (drag.source === "search") return checkAddInFormat(deck, drag.card, zone, format).ok;
         return checkMove(deck, drag.zone, drag.index, zone).ok;
     }
 

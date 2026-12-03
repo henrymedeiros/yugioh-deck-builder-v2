@@ -1,6 +1,6 @@
 // Forbidden & Limited lists per format, from the card data of the YGOPRODeck API
 // (banlist_info.ban_tcg / ban_ocg / ban_goat and misc_info.formats).
-import { MAX_COPIES, validateDeck, ZONES } from "./deckRules.js";
+import { checkAdd, countCopies, MAX_COPIES, validateDeck, ZONES } from "./deckRules.js";
 
 export const FORMATS = {
     tcg: { label: "TCG", apiName: "TCG" },
@@ -19,6 +19,19 @@ export function banStatus(card, format) {
 
 export function copyLimit(card, format) {
     return LIMITS[banStatus(card, format)] ?? MAX_COPIES;
+}
+
+/**
+ * checkAdd plus the format's banlist: Forbidden cards can't be added and
+ * Limited / Semi-Limited ones stop at 1 / 2 copies (Main, Extra and Side together).
+ * Cards already in the deck stay when the format changes; validateForFormat reports them.
+ */
+export function checkAddInFormat(deck, card, zone, format) {
+    const result = checkAdd(deck, card, zone);
+    if (!result.ok) return result;
+    const limit = copyLimit(card, format);
+    if (countCopies(deck, card.name) >= limit) return { ok: false, reason: "banlist", status: banStatus(card, format), limit };
+    return result;
 }
 
 /** False when the card was never released in the format (e.g. new cards in GOAT). */
