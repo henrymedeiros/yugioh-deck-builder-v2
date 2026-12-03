@@ -12,7 +12,7 @@ export function useDeckFiles() {
     const library = useDeckLibrary();
     const { t } = useI18n();
 
-    async function loadYdkText(text, name) {
+    async function loadYdkText(text, name, options) {
         const parsed = parseDeckText(text);
         if (!parsed) {
             toast.error(t("file.invalidYdk"));
@@ -20,7 +20,7 @@ export function useDeckFiles() {
         }
         if (!(await library.confirmDiscard())) return;
         setDeckInfo({ name, savedId: null });
-        loadDeck(parsed);
+        loadDeck(parsed, options);
     }
 
     function importYdk() {
@@ -41,7 +41,7 @@ export function useDeckFiles() {
                 if (!response.ok) throw new Error("Failed to load deck file");
                 return response.text();
             })
-            .then((text) => loadYdkText(text, t("file.demoName")))
+            .then((text) => loadYdkText(text, t("file.demoName"), { deal: true }))
             .catch(() => toast.error(t("file.demoFailed")));
     }
 

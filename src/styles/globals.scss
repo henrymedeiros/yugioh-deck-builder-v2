@@ -699,6 +699,40 @@ $deck-fixed-height: 206px;
     }
 }
 
+// Loading the demo deck deals it: cards leave the middle of the Main Deck one by
+// one and slide into their slots (timing in lib/deal.js, positions in DeckZone).
+.deck-grid.is-dealing{
+    overflow: visible;
+    // The slots stay drawn under cards that haven't landed yet.
+    background-image: linear-gradient(to right, #1a1a1a 1px, transparent 1px),
+        linear-gradient(to bottom, #1a1a1a 1px, transparent 1px);
+    background-size: calc(100% / var(--slot-cols)) calc(100% / var(--slot-rows));
+    box-shadow: inset -1px -1px 0 #1a1a1a;
+    .card{
+        animation: deal var(--deal-duration) cubic-bezier(0.2, 0.8, 0.2, 1) var(--deal-delay) both;
+    }
+}
+
+@keyframes deal{
+    from{
+        opacity: 0;
+        transform: translate(var(--deal-x), var(--deal-y)) rotate(var(--deal-r)) scale(0.92);
+    }
+    15%{
+        opacity: 1;
+    }
+    to{
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .deck-grid.is-dealing .card{
+        animation: none;
+    }
+}
+
 // Extra and Side: one row that overlaps when full.
 .deck-grid--row{
     display: flex;

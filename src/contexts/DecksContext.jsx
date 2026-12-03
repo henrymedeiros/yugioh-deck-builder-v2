@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useReducer, useRef, useState } from "react";
+import { dealTotal } from "../lib/deal.js";
 import { toast } from "react-toastify";
 import { deckReducer } from "../lib/deckReducer.js";
 import { checkMove, emptyDeck, zoneFor } from "../lib/deckRules.js";
@@ -86,11 +87,22 @@ export function DecksProvider({ children }) {
     const setDeck = useCallback((newDeck) => dispatch({ type: "set", deck: newDeck }), []);
     const clearDeck = useCallback(() => dispatch({ type: "clear" }), []);
 
+    // True while a deck set with dealDeck() animates in, card by card (DeckZone).
+    const [dealing, setDealing] = useState(false);
+    const dealTimer = useRef(null);
+    const dealDeck = useCallback((newDeck) => {
+        dispatch({ type: "set", deck: newDeck });
+        setDealing(true);
+        clearTimeout(dealTimer.current);
+        const count = newDeck.main.length + newDeck.extra.length + newDeck.side.length;
+        dealTimer.current = setTimeout(() => setDealing(false), dealTotal(count) + 100);
+    }, []);
+
     const issues = useMemo(() => validateForFormat(deck, format), [deck, format]);
 
     const value = useMemo(
-        () => ({ deck, issues, deckInfo, setDeckInfo, addCard, moveCard, removeCard, setDeck, clearDeck }),
-        [deck, issues, deckInfo, addCard, moveCard, removeCard, setDeck, clearDeck]
+        () => ({ deck, issues, deckInfo, setDeckInfo, addCard, moveCard, removeCard, setDeck, clearDeck, dealDeck, dealing }),
+        [deck, issues, deckInfo, addCard, moveCard, removeCard, setDeck, clearDeck, dealDeck, dealing]
     );
     return <DecksContext.Provider value={value}>{children}</DecksContext.Provider>;
 }

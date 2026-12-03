@@ -10,6 +10,7 @@ import { checkAddInFormat } from "../lib/banlist.js";
 import { endDrag, getDrag, startDrag } from "../utils/dragState.js";
 import { cardLabel } from "../utils/cardLabel.js";
 import { useFormat } from "../contexts/FormatContext.jsx";
+import { DEAL_DURATION, dealOffset, dealStagger } from "../lib/deal.js";
 
 // Card image proportions (width / height).
 const CARD_W = 421;
@@ -53,7 +54,7 @@ function slotCount(count, columns, rows) {
  * `overlay` is drawn centered over the cards (the empty deck message).
  */
 export default function DeckZone({ zone, header, overlay }) {
-    const { deck, addCard, removeCard, moveCard } = useDecksContext();
+    const { deck, addCard, removeCard, moveCard, dealing } = useDecksContext();
     const { setSelectedCard } = useSelectedCardContext();
     const { format } = useFormat();
     const { t } = useI18n();
@@ -120,6 +121,25 @@ export default function DeckZone({ zone, header, overlay }) {
 
     const dropClass = drop ? (drop.valid ? "drop-ok" : "drop-invalid") : "";
 
+    // Dealing: each card starts at the middle of the Main Deck (where the demo
+    // button was) and slides to its place, one after another.
+    const stagger = dealing ? dealStagger(deck.main.length + deck.extra.length + deck.side.length) : 0;
+    const offset = dealing ? dealOffset(deck, zone) : 0;
+    const mainRows = gridFor("main", deck.main.length).rows;
+    function dealStyle(index) {
+        if (!dealing) return undefined;
+        const col = singleRow ? Math.min(index, ROW_FIT - 1) : index % columns;
+        const row = singleRow ? 0 : Math.floor(index / columns);
+        const origin = singleRow ? { col: (ROW_FIT - 1) / 2, row: -(mainRows / 2 + 1) } : { col: (columns - 1) / 2, row: (rows - 1) / 2 };
+        return {
+            "--deal-x": `${(origin.col - col) * 100}%`,
+            "--deal-y": `${(origin.row - row) * 100}%`,
+            "--deal-r": `${index % 2 ? 7 : -7}deg`,
+            "--deal-delay": `${Math.round((offset + index) * stagger)}ms`,
+            "--deal-duration": `${DEAL_DURATION}ms`,
+        };
+    }
+
     return (
         <section
             id={`${zone}-deck`}
@@ -143,10 +163,10 @@ export default function DeckZone({ zone, header, overlay }) {
             )}
             <div className="deck-grid-wrap">
                 <div
-                    className={`deck-grid ${singleRow ? "deck-grid--row" : ""}`}
+                    className={`deck-grid ${singleRow ? "deck-grid--row" : ""} ${dealing ? "is-dealing" : ""}`}
                     role="list"
                     aria-describedby="deck-card-help"
-                    style={gridStyle(singleRow, columns, rows, cards.length)}
+                    style={{ ...gridStyle(singleRow, columns, rows, cards.length), "--slot-cols": singleRow ? ROW_FIT : columns, "--slot-rows": rows }}
                 >
                     {cards.map((card, index) => (
                         <div
@@ -154,6 +174,7 @@ export default function DeckZone({ zone, header, overlay }) {
                             role="listitem"
                             className={`card ${drop?.index === index ? "drop-before" : ""}`}
                             data-index={index}
+                            style={dealStyle(index)}
                             draggable
                             aria-label={t("deck.cardLabel", { card: cardLabel(card, format, t), position: index + 1, total: cards.length })}
                             aria-describedby="deck-card-help"
