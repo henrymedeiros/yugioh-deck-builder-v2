@@ -52,60 +52,43 @@ Production build served locally, Lighthouse 12 in headless Edge, 3 December 2026
   paint (the font is now bundled, which also makes it work offline), and the faintest gray was
   4.4:1 on black (now 4.9:1).
 
-## How it's built
+## Built with
 
-React 19, Vite 8, Context API for state, SCSS with a few Tailwind utilities, Vitest.
+| | |
+|---|---|
+| **UI** | React 19, Context API with a reducer for the deck, custom hooks |
+| **Build** | Vite 8, PWA with Workbox (vite-plugin-pwa) |
+| **Styling** | SCSS, Tailwind CSS 4, CSS container queries, self-hosted variable font (Archivo) |
+| **Data** | YGOPRODeck REST API (axios), localStorage for saved decks and a card cache |
+| **Tests** | Vitest, 91 tests on the deck rules, banlist, file formats, probability and more |
+| **CI/CD** | GitHub Actions: tests and build on every push, deploy to GitHub Pages from `main` |
 
 ```
 src/
   lib/          pure logic, no React: deck rules, banlist, ydk/ydke, sorting,
-                probability, prices, storage, deck image, deal timing (all tested)
+                probability, prices, storage, deck image (all tested)
   contexts/     deck (reducer), format, preferences, selected card, search
   hooks/        deck library, autosave, loading decks, file import, roving focus
   components/   UI; ui/ holds the shared menu, modal, confirm dialog and toasts
   i18n/         English and Portuguese text
 ```
 
-The rules live in `lib/` as plain functions so they can be tested without a browser:
-`checkAddInFormat(deck, card, zone, format)` answers "can this card go here?" with a reason,
-and the same function drives clicks, drops, keyboard actions and the drag preview.
+## Highlights
 
-## Decisions
-
-- **The deck never scrolls.** The middle column takes its width from the window height
-  (a CSS size container and `cqh` units), so 4 rows of 10 cards plus the Extra and Side rows
-  always fit. Past 40 cards the grid becomes 12 × 5. The side panels are capped and the three
-  columns center on wide screens.
-- **Rules are refused, not just reported.** Adding a Forbidden card or one copy too many is
-  blocked at the moment of the action, with a toast saying why, instead of letting the deck
-  go invalid and listing it later. Problems that can still happen (a short Main Deck, a format
-  change) are listed as a numbered list.
-- **Share links need no server.** The deck goes in the URL hash in the ydke format used by
-  EDOPro and YGO Omega, so links work on a static host and never reach a server log.
-- **Prices in BRL were left out.** Brazilian stores (Liga Yu-Gi-Oh, MYP Cards) have no public
-  API and block automated access; converting US prices would show numbers no store charges.
-- **Color only where it means something.** Black, white and hairlines; card frame colors appear
-  only in counts and the deck bar, red and yellow only in banlist marks.
-- **Browser dialogs replaced.** `window.confirm` was replaced by an app dialog whose focus starts
-  on Cancel, so Enter never deletes anything.
-
-## When things fail
-
-| Failure | What happens |
-|---|---|
-| The card API is down or slow | Search says it couldn't reach the database; offline, the last answers come from the cache. |
-| A shared or saved deck has cards the API no longer returns | The deck loads without them and a warning says how many were missing. |
-| The app is opened from a share link while another deck was being edited | That deck is first saved to My Decks as "(autosaved)"; in an open tab, the app asks before replacing it. |
-| An invalid `.ydk` file | An error toast; the current deck is untouched. |
-| Image cache over the storage quota | Card images are opaque responses that count as large; the cache is capped at 250 and purged on quota errors. |
-
-## Known limits
-
-- **Phones:** the three-column layout needs a desktop or tablet width. A phone layout (tabs for
-  deck, search and card) is the next step.
-- **Search results** are paged, not virtualized; very long scrolls keep every loaded card in the DOM.
-- **Share previews:** links don't show a deck image when pasted in chat apps; that needs a server
-  to render Open Graph images.
+- **Accessible by keyboard and screen reader:** drag and drop has a full keyboard path
+  (roving focus across the card grids), every action is announced, dialogs trap focus, and
+  Lighthouse scores accessibility at 100.
+- **Rules as tested functions:** one function, `checkAddInFormat(deck, card, zone, format)`,
+  decides whether a card can go somewhere and why. Clicks, drops, keys and the drag preview all
+  use it, and it is covered by unit tests.
+- **Layout that never scrolls:** the deck column sizes itself from the window height with CSS
+  container units, so the full Main, Extra and Side Deck always fit on screen.
+- **Works offline:** installable PWA with precached app files and runtime caches for card data
+  (network first) and images (cache first, quota-safe).
+- **No server needed to share:** share links carry the deck in the URL hash in the ydke format
+  used by EDOPro and YGO Omega; deck images are drawn on a canvas in the browser.
+- **Designed, not assembled:** a custom black-and-white interface with its own menus, dialogs,
+  toasts, scrollbars and a card-dealing animation (respects reduced motion).
 
 ## Run it
 
