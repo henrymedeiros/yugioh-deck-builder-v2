@@ -51,6 +51,41 @@ input:focus:not(:focus-visible), select:focus:not(:focus-visible){
     outline: none;
 }
 
+// Scrollbars: a thin square bar in the hairline gray, no arrows, no track.
+// It widens and brightens under the pointer, so it's easy to grab.
+::-webkit-scrollbar{
+    width: 12px;
+    height: 12px;
+}
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner{
+    background: transparent;
+}
+::-webkit-scrollbar-button{
+    display: none;
+}
+::-webkit-scrollbar-thumb{
+    background-color: $line-strong;
+    // Transparent borders keep the visible bar 4px wide inside the 12px hit area.
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    &:hover{
+        background-color: $faint;
+        border-width: 3px;
+    }
+    &:active{
+        background-color: $mute;
+        border-width: 3px;
+    }
+}
+// Firefox has no ::-webkit-scrollbar; give it the closest standard version.
+// (Chrome would let these override the rules above, so only where they're missing.)
+@supports not selector(::-webkit-scrollbar){
+    *{
+        scrollbar-width: thin;
+        scrollbar-color: $line-strong transparent;
+    }
+}
+
 // Numbers: narrow, tabular, so counts and stats line up.
 .num{
     font-stretch: 75%;
