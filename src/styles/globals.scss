@@ -492,8 +492,30 @@ $deck-fixed-height: 244px;
     flex-direction: column;
     gap: 16px;
     overflow-y: auto;
+    // Its width is set above, so it can be a container for its own narrow layout.
+    container-type: inline-size;
     > *{
         flex-shrink: 0;
+    }
+}
+
+// A narrow deck column (short windows, e.g. 1280x720): zone prices give way to
+// the counts (the total stays in the status row), and the format picker tightens.
+@container (max-width: 560px){
+    .zone-head .deck-price{
+        display: none;
+    }
+    .deck-stats{
+        gap: 12px;
+    }
+    .deck-status{
+        gap: 8px 12px;
+        .first-issue{
+            display: none;
+        }
+    }
+    .segmented-control button{
+        padding: 0 9px;
     }
 }
 
@@ -710,41 +732,6 @@ $deck-fixed-height: 244px;
     .deck-bar-end{
         right: 0;
         background-color: $faint;
-    }
-}
-
-// Extra / Side tabs
-.zone-tabs{
-    display: flex;
-    align-items: flex-end;
-    height: 31px;
-    border-bottom: 1px solid $line;
-    .zone-tab{
-        flex-shrink: 0;
-        margin-right: 24px;
-        margin-bottom: -1px;
-        padding: 0 0 8px;
-        border-bottom: 2px solid transparent;
-        color: $mute;
-        font-size: 15px;
-        font-weight: 500;
-        font-stretch: 112%;
-        cursor: pointer;
-        transition: color 0.15s;
-        .zone-count{
-            font-weight: 600;
-        }
-        &:hover{
-            color: $ink;
-        }
-        &[aria-pressed="true"]{
-            color: $ink;
-            font-weight: 700;
-            border-bottom-color: $ink;
-        }
-    }
-    .deck-stats{
-        padding-bottom: 8px;
     }
 }
 

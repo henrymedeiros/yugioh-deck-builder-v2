@@ -16,6 +16,8 @@ function Footer() {
                 <a href="https://ygoprodeck.com/" target="_blank" rel="noreferrer" className="footer-link">
                     YGOPRODeck
                 </a>
+                <span aria-hidden="true"> · </span>
+                {t("footer.fan")}
             </span>
             <label className="language-select">
                 {t("app.language")}:{" "}

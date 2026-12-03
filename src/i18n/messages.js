@@ -33,6 +33,8 @@ export const messages = {
         "tools.demo": "Load demo deck",
         "nav.clear": "Clear",
         "nav.cleared": "Deck cleared",
+        "nav.clearTitle": "Clear deck?",
+        "nav.clearMessage": "Every card leaves the Main, Extra and Side Deck. The deck's name stays. A saved copy in My Decks isn't changed.",
         "file.invalidYdk": "Invalid .ydk file format.",
         "file.demoFailed": "Failed to load the demo deck.",
         "file.demoName": "Demo deck",
@@ -64,7 +66,6 @@ export const messages = {
         "announce.moved": "{card} moved to {zone}.",
         "announce.position": "{card} moved to position {position}.",
         "announce.removed": "{card} removed from {zone}.",
-        "status.empty": "Empty deck",
         "status.legal": "Legal in {format}",
         "status.problems": "{count} problems",
         "status.problem": "1 problem",
@@ -179,6 +180,7 @@ export const messages = {
 
         "footer.by": "Developed by",
         "footer.api": "API Data by",
+        "footer.fan": "Unofficial fan project, not affiliated with Konami. Yu-Gi-Oh! is a trademark of Konami.",
 
         "status.formatGroup": "Format",
         "status.needs": "Main Deck needs {count} more cards.",
@@ -244,6 +246,8 @@ export const messages = {
         "tools.demo": "Carregar deck de exemplo",
         "nav.clear": "Limpar",
         "nav.cleared": "Deck limpo",
+        "nav.clearTitle": "Limpar deck?",
+        "nav.clearMessage": "Todas as cartas saem do Deck Principal, Extra e Side. O nome do deck continua. Uma cópia salva em Meus decks não muda.",
         "file.invalidYdk": "Arquivo .ydk inválido.",
         "file.demoFailed": "Não foi possível carregar o deck de exemplo.",
         "file.demoName": "Deck de exemplo",
@@ -275,7 +279,6 @@ export const messages = {
         "announce.moved": "{card} movida para o {zone}.",
         "announce.position": "{card} movida para a posição {position}.",
         "announce.removed": "{card} removida do {zone}.",
-        "status.empty": "Deck vazio",
         "status.legal": "Válido no {format}",
         "status.problems": "{count} problemas",
         "status.problem": "1 problema",
@@ -390,6 +393,7 @@ export const messages = {
 
         "footer.by": "Desenvolvido por",
         "footer.api": "Dados da API por",
+        "footer.fan": "Projeto de fã, sem vínculo com a Konami. Yu-Gi-Oh! é marca da Konami.",
 
         "status.formatGroup": "Formato",
         "status.needs": "Faltam {count} cartas no Deck Principal.",

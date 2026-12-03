@@ -8,6 +8,7 @@ import { deckStore } from "../lib/storage.js";
 import { readShareHash } from "../lib/share.js";
 import { useLoadDeck } from "./useLoadDeck.js";
 import { useI18n } from "../i18n/useI18n.js";
+import { preloadImages } from "../lib/deal.js";
 import { confirmDialog } from "../components/ui/ConfirmDialog.jsx";
 
 const hasMissing = (missing) => ZONES.some((zone) => missing[zone].length > 0);
@@ -17,7 +18,7 @@ const idsOf = (deck) => ZONES.map((zone) => deck[zone].map((card) => card.id).jo
 
 /** Saved decks: save, open, delete, start a new deck. */
 export function useDeckLibrary() {
-    const { deck, deckInfo, setDeckInfo, setDeck, clearDeck } = useDecksContext();
+    const { deck, deckInfo, setDeckInfo, dealDeck, clearDeck } = useDecksContext();
     const { format, setFormat } = useFormat();
     const { loadDeck } = useLoadDeck();
     const { t } = useI18n();
@@ -57,8 +58,9 @@ export function useDeckLibrary() {
         if (!saved || !(await confirmDiscard())) return false;
         setFormat(validFormat(saved.format));
         setDeckInfo({ name: saved.name, savedId: saved.id });
-        if (hasMissing(saved.missing)) loadDeck(saved.ids);
-        else setDeck(saved.deck);
+        // Opening a deck deals it into the slots, like the demo deck.
+        if (hasMissing(saved.missing)) loadDeck(saved.ids, { deal: true });
+        else preloadImages(ZONES.flatMap((zone) => saved.deck[zone].map((card) => card.imgUrl))).then(() => dealDeck(saved.deck));
         return true;
     }
 

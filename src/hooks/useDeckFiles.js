@@ -5,7 +5,7 @@ import { parseDeckText } from "../lib/share.js";
 import { useDeckLibrary } from "./useDeckLibrary.js";
 import { useLoadDeck } from "./useLoadDeck.js";
 
-/** Loading a deck from a .ydk file or the demo deck (nav menus and the empty deck). */
+/** Loading a deck from a .ydk file or the demo deck (nav menus and the empty deck). Both are dealt in. */
 export function useDeckFiles() {
     const { setDeckInfo } = useDecksContext();
     const { loadDeck, loading } = useLoadDeck();
@@ -30,7 +30,7 @@ export function useDeckFiles() {
         input.onchange = () => {
             const file = input.files[0];
             if (!file) return;
-            file.text().then((text) => loadYdkText(text, file.name.replace(/\.ydk$/i, "")));
+            file.text().then((text) => loadYdkText(text, file.name.replace(/\.ydk$/i, ""), { deal: true }));
         };
         input.click();
     }

@@ -13,6 +13,7 @@ import { useFormat } from "../contexts/FormatContext";
 import { useI18n } from "../i18n/useI18n.js";
 import { downloadFile } from "../utils/download";
 import Menu from "./ui/Menu.jsx";
+import { confirmDialog } from "./ui/ConfirmDialog.jsx";
 import MyDecksModal from "./MyDecksModal.jsx";
 import TestHandModal from "./TestHandModal.jsx";
 import ProbabilityModal from "./ProbabilityModal.jsx";
@@ -160,7 +161,15 @@ function NavBar() {
                 </button>
                 <button
                     className="btn btn-ghost"
-                    onClick={() => {
+                    disabled={isEmpty}
+                    onClick={async () => {
+                        const confirmed = await confirmDialog({
+                            title: t("nav.clearTitle"),
+                            message: t("nav.clearMessage"),
+                            confirmLabel: t("nav.clear"),
+                            danger: true,
+                        });
+                        if (!confirmed) return;
                         clearDeck();
                         toast.success(t("nav.cleared"));
                     }}
